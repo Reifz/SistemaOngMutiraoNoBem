@@ -285,10 +285,10 @@
                     </h3>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         @foreach($crianca->responsavel->contatos as $contato)
-                            <div class="">  @php $telefone = preg_replace('/\D/', '', $contato->numero); @endphp
+                            <div class="">  @php $urlWhatsapp = \App\Services\WhatsAppService::url($contato->numero, $crianca->status); @endphp
                                 <div class="flex items-center gap-2 block text-xs font-bold text-multirao-roxo uppercase mb-1">
                                     <label class="">{{ $contato->tipo }}</label>
-                                    <a href="https://wa.me/55{{ $telefone }}?text=Olá,%20tudo%20bem?%20Somos%20da%20Ong%20Multirao%20no%20Bem" target="_blank" class="text-green-600 underline">
+                                    <a href="{{ $urlWhatsapp }}" target="_blank" class="text-green-600 underline">
                                         <svg class="w-5 h-5 mr-2 text-green-500" viewBox="0 0 24 24" fill="currentColor">
                                             <path d="M12 2a10 10 0 00-8.94 14.32L2 22l5.83-1.53A10 10 0 1012 2zm5.07 14.57c-.21.58-1.23 1.08-1.7 1.15-.44.07-1 .1-1.62-.1-.38-.12-.87-.28-1.5-.55-2.64-1.14-4.36-3.93-4.5-4.12-.14-.19-1.07-1.43-1.07-2.72 0-1.29.67-1.92.9-2.18.23-.26.5-.32.67-.32.17 0 .34 0 .5.01.16.01.37-.06.58.44.21.5.71 1.74.77 1.87.06.13.1.29.02.48-.08.19-.12.31-.25.48-.13.17-.27.38-.39.51-.13.13-.27.27-.12.53.14.26.63 1.04 1.35 1.69.93.83 1.71 1.08 1.97 1.2.26.12.41.1.56-.06.15-.17.64-.74.81-.99.17-.25.34-.21.57-.13.23.08 1.48.7 1.73.82.25.12.42.19.48.29.06.1.06.58-.15 1.16z"/>
                                         </svg>

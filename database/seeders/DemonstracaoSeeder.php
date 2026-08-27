@@ -48,7 +48,7 @@ class DemonstracaoSeeder extends Seeder
             'nome' => 'Turma A - Manhã',
             'turno' => 'Manhã',
             'idade_minima' => 6,
-            'idade_maxima' => 10,
+            'idade_maxima' => 12,
             'capacidade' => 20,
             'ativa' => true,
             'descricao' => 'Turma de alfabetização e reforço escolar (Manhã)'
@@ -58,7 +58,7 @@ class DemonstracaoSeeder extends Seeder
             'nome' => 'Turma B - Tarde',
             'turno' => 'Tarde',
             'idade_minima' => 6,
-            'idade_maxima' => 10,
+            'idade_maxima' => 12,
             'capacidade' => 20,
             'ativa' => true,
             'descricao' => 'Turma de artes e esportes (Tarde)'

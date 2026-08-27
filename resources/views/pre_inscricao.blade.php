@@ -244,7 +244,7 @@
             </ul>
             @if($inscricoesAbertas)
                 <h3 style="color: #111827"><b><strong>Inscrições Abertas</strong></b></h3>
-                <p><strong>Público:</strong> Crianças de 6 a 11 anos.</p>
+                <p><strong>Público:</strong> Crianças de 6 a 12 anos.</p>
             @else
                 <h3 style="color: #111827"><b><strong>Inscrições Temporariamente Fechadas</strong></b></h3>
                 <p style="color: #111827; font-weight: bold;">No momento, o formulário de pré-inscrição está fechado.</p>
@@ -291,7 +291,7 @@
             {{-- <div class="form-group">
                 <label>Idade da Criança</label>
                 <div class="radio-group">
-                    @foreach([6, 7, 8, 9, 10, 11] as $idade)
+                    @foreach(range(6, 12) as $idade)
                         <label class="radio-item">
                             <input type="radio" name="crianca_idade" value="{{ $idade }}" {{ old('crianca_idade') == $idade ? 'checked' : '' }} required>
                             {{ $idade }} anos
@@ -304,7 +304,7 @@
             <div class="form-group">
                 <label for="crianca_idade"><b>Idade da Criança</b></label>
                 <select name="crianca_idade" id="crianca_idade" required>
-                    @foreach([6, 7, 8, 9, 10, 11] as $idade)
+                    @foreach(range(6, 12) as $idade)
                         <option value="{{ $idade }}" {{ old('crianca_idade') == $idade ? 'selected' : '' }}>
                             {{ $idade }} anos
                         </option>

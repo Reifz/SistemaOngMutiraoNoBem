@@ -35,7 +35,7 @@ class PreInscricaoController extends Controller
         $validated = $request->validate([
             // Dados da Criança
             'crianca_nome' => 'required|string|max:255',
-            'crianca_idade' => 'required|integer|between:6,11',
+            'crianca_idade' => 'required|integer|between:6,12',
             'crianca_escola' => 'required|string|max:255',
             'crianca_serie' => 'required|string|max:100',
             'crianca_periodo' => 'required|in:Manhã,Tarde,Não sei',

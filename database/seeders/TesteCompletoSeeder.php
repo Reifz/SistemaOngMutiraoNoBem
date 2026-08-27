@@ -128,7 +128,7 @@ class TesteCompletoSeeder extends Seeder
     private function criarCriancaCompleta($anoLetivo, $nome, $status, $adminId, $turma = null, $atrasada = false)
     {
         $createdAt = $atrasada ? now()->subDays(rand(10, 15)) : now()->subDays(rand(1, 5));
-        $dataNascimento = Carbon::now()->subYears(rand(6, 11))->subMonths(rand(1, 11));
+        $dataNascimento = Carbon::now()->subYears(rand(6, 12))->subMonths(rand(1, 11));
         
         $responsavel = Responsavel::create([
             'nome' => "Responsável de " . explode(' ', $nome)[0],

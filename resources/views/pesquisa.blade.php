@@ -83,9 +83,9 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if($crianca->responsavel && $crianca->responsavel->telefone)
                                             @php
-                                                $tel = preg_replace('/[^0-9]/', '', $crianca->responsavel->telefone);
+                                                $urlWhatsapp = \App\Services\WhatsAppService::url($crianca->responsavel->telefone, $crianca->status);
                                             @endphp
-                                            <a href="https://wa.me/55{{ $tel }}" target="_blank" class="text-green-600 hover:text-green-700 flex items-center gap-1 font-bold text-xs uppercase transition-all hover:scale-105">
+                                            <a href="{{ $urlWhatsapp }}" target="_blank" class="text-green-600 hover:text-green-700 flex items-center gap-1 font-bold text-xs uppercase transition-all hover:scale-105">
                                                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.588-5.946 0-6.556 5.332-11.888 11.888-11.888 3.176 0 6.161 1.237 8.404 3.48s3.481 5.228 3.481 8.404c0 6.556-5.332 11.889-11.887 11.889-2.012 0-3.991-.511-5.741-1.482l-6.244 1.706zm6.357-3.665l.455.27c1.442.858 3.1 1.312 4.805 1.312 5.093 0 9.237-4.144 9.237-9.237s-4.144-9.237-9.237-9.237-9.237 4.144-9.237 9.237c0 1.83.541 3.618 1.564 5.16l.297.456-1.002 3.662 3.753-.996zM17.472 14.382c-.301-.15-1.782-.879-2.057-.979-.275-.1-.475-.15-.675.15-.199.299-.775.979-.95 1.178-.175.199-.35.224-.65.075-.3-.15-1.268-.467-2.414-1.49-.893-.795-1.496-1.776-1.671-2.075-.175-.3-.019-.462.13-.611.135-.134.3-.349.45-.524.15-.175.199-.299.299-.499.1-.199.05-.374-.025-.524-.075-.15-.675-1.623-.925-2.221-.244-.582-.493-.503-.675-.512-.174-.008-.375-.01-.575-.01-.2 0-.524.075-.799.374-.275.299-1.049 1.023-1.049 2.495 0 1.472 1.073 2.894 1.223 3.094.15.2 2.112 3.224 5.116 4.522.715.309 1.274.494 1.709.633.717.227 1.369.196 1.885.119.574-.085 1.782-.728 2.032-1.429.25-.701.25-1.3.175-1.429-.075-.13-.275-.205-.575-.355z"/></svg>
                                                 {{ $crianca->responsavel->telefone }}
                                             </a>
