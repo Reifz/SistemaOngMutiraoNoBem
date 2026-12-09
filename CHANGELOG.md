@@ -1,3 +1,10 @@
+## [1.2.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.2.0...v1.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* ajusta texto da triagem e permite desistência no preenchimento ([f0903f8](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/f0903f8f09255dc593d9d84160423a7f422b5627))
+
 # [1.2.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.1.0...v1.2.0) (2026-08-27)
 
 
