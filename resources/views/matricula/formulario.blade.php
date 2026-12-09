@@ -4,10 +4,17 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
                 <div class="p-10 text-gray-900">
                     
-                    <div class="mb-8 text-center border-b pb-6">
-                        <h2 class="text-2xl font-bold text-multirao-roxo mb-2">FICHA DE INSCRIÇÃO/ MATRÍCULA/ DESLIGAMENTO DA CRIANÇA E ADOLESCENTE </h2>
-                        <p>Educandário Mutirão no Bem - Cidade Dutra</p>
-                        <p class="text-xs text-gray-400 mt-2">Protocolo Interno: #{{ str_pad($crianca->id, 6, '0', STR_PAD_LEFT) }}</p>
+                    <div class="mb-8 border-b pb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="text-center sm:text-left">
+                            <h2 class="text-2xl font-bold text-multirao-roxo mb-2">FICHA DE INSCRIÇÃO/ MATRÍCULA/ DESLIGAMENTO DA CRIANÇA E ADOLESCENTE </h2>
+                            <p>Educandário Mutirão no Bem - Cidade Dutra</p>
+                            <p class="text-xs text-gray-400 mt-2">Protocolo Interno: #{{ str_pad($crianca->id, 6, '0', STR_PAD_LEFT) }}</p>
+                        </div>
+                        @if($crianca->status === 'PENDENTE_MATRICULA')
+                            <button type="button" onclick="openDesistenciaModal({{ $crianca->id }})" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded text-xs transition duration-300 shadow-sm uppercase shrink-0 self-end sm:self-auto">
+                                Registrar Desist&ecirc;ncia
+                            </button>
+                        @endif
                     </div>
 
                     <form action="{{ route('matricula.store', $crianca->id) }}" method="POST" enctype="multipart/form-data">
@@ -561,6 +568,9 @@
             </div>
         </div>
     </div>
+    @if($crianca->status === 'PENDENTE_MATRICULA')
+        <x-desistencia-modal :crianca="$crianca" />
+    @endif
     <x-file-selection-feedback />
     <script>
         document.addEventListener('DOMContentLoaded', function() {

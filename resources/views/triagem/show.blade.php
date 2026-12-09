@@ -130,7 +130,7 @@
                     </div>
                     <div class="flex gap-4 mt-4">
                         <button type="submit" name="status" value="PENDENTE_MATRICULA" onclick="return confirm('Confirmar aprovação desta triagem? A criança será movida para a fase de Matrícula.')" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow-md transition duration-300 uppercase tracking-wider">
-                            Aprovar para Matrícula
+                            Aprovar para Inscrição
                         </button>
                         <button type="submit" name="status" value="REJEITADO" onclick="return confirm('Tem certeza que deseja rejeitar esta inscrição?')" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg shadow-md transition duration-300 uppercase tracking-wider">
                             Rejeitar Inscrição
