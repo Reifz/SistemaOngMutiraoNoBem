@@ -1,3 +1,10 @@
+## [1.5.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.0...v1.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* importar fichas diretamente com correcoes automaticas ([299e11b](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/299e11ba3b8aea8f4ac58dadc3a4838615a092b4))
+
 # [1.5.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.4.0...v1.5.0) (2026-12-14)
 
 
