@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.4.0...v1.5.0) (2026-12-14)
+
+
+### Features
+
+* adiciona revisao antes de importar fichas Excel [skip ci] ([08ae01d](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/08ae01d6bafcae0d81f5737d223ce5ed64827e26))
+
 # [1.4.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.3.1...v1.4.0) (2026-12-14)
 
 
