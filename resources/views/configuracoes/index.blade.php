@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-2xl font-bold text-multirao-roxo uppercase">Configurações do Sistema</h2>
                     </div>
@@ -27,7 +27,7 @@
                             Módulo de Pré-Inscrições Públicas
                         </h3>
                         
-                        <div class="flex items-start justify-between py-4">
+                        <div class="flex items-start justify-between py-4 page-heading">
                             <div class="mr-4">
                                 <label class="text-md font-bold text-gray-800 uppercase block mb-1">Status do Formulário</label>
                                 <span class="text-sm text-gray-500">
@@ -47,7 +47,7 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end gap-4">
+                    <div class="flex justify-end gap-4 action-group">
                         <button type="submit" class="bg-multirao-roxo text-white font-bold py-2.5 px-8 rounded-md shadow-md hover:bg-opacity-90 transition uppercase text-sm">
                             Salvar Configurações
                         </button>

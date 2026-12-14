@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Listagem de Crianças - Multirão Bem</title>
+    <title>Listagem de Crianças - Mutirão Bem</title>
     <style>
         body { font-family: sans-serif; font-size: 10px; color: #333; line-height: 1.2; margin: 0; padding: 0; }
         @page { margin: 1cm; }
@@ -46,7 +46,7 @@
                 <td style="width: 85%; border: none; text-align: center; vertical-align: middle;">
                     <h1>RELATÓRIO DE PESQUISA / LISTAGEM DE CRIANÇAS</h1>
                     <p><b>Educandário Mutirão no Bem - Cidade Dutra</b></p>
-                    <p>Gerado em: {{ date('d/m/Y H:i') }} | Multirão Bem &copy; {{ date('Y') }}</p>
+                    <p>Gerado em: {{ date('d/m/Y H:i') }} | Mutirão Bem &copy; {{ date('Y') }}</p>
                 </td>
             </tr>
         </table>

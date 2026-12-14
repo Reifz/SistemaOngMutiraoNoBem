@@ -1,17 +1,17 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100 shadow-sm mb-4">
     <!-- Primary Navigation Menu -->
     <div class="w-full px-3 lg:px-4 2xl:px-6">
-        <div class="flex h-16 items-center gap-3">
-            <div class="flex min-w-0 flex-1 items-center gap-3">
+        <div class="grid min-h-16 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 xl:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <div class="contents">
                 <!-- Logo -->
-                <div class="shrink-0 flex items-center">
+                <div class="order-1 shrink-0 flex items-center">
                     <a href="{{ route('home') }}">
                         <x-application-logo class="block !h-11 w-auto max-w-[120px]" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden min-w-0 flex-1 items-stretch justify-center gap-2 xl:ms-4 xl:flex 2xl:gap-4">
+                <div class="order-3 col-span-2 hidden min-w-0 flex-wrap items-stretch justify-center gap-x-4 gap-y-2 md:flex xl:order-2 xl:col-span-1">
 
                     @auth
                     <x-nav-link :href="route('triagem.index')" :active="request()->routeIs('triagem.*')" class="text-xs font-bold uppercase tracking-normal 2xl:tracking-wider">
@@ -46,16 +46,13 @@
                     <x-nav-link :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')" class="text-xs font-bold uppercase tracking-normal 2xl:tracking-wider">
                         {{ __('Usuários') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('configuracoes.index')" :active="request()->routeIs('configuracoes.*')" class="text-xs font-bold uppercase tracking-normal 2xl:tracking-wider">
-                        {{ __('Configurações') }}
-                    </x-nav-link>
                     @endif
                     @endauth
                 </div>
             </div>  
 
             <!-- Settings Dropdown -->
-            <div class="hidden shrink-0 items-center gap-3 xl:flex">
+            <div class="order-2 hidden shrink-0 items-center justify-self-end gap-3 md:flex xl:order-3">
                 @auth
                 <!-- Mensagens -->
                 <a href="{{ route('mensagens.index') }}" class="relative shrink-0 text-multirao-roxo hover:text-multirao-roxo/80 transition p-1" title="Mensagens">
@@ -68,8 +65,8 @@
 
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex max-w-[140px] items-center whitespace-nowrap px-2 py-2 border border-transparent text-xs leading-4 font-bold rounded-md text-multirao-roxo bg-white hover:text-multirao-roxo/80 focus:outline-none transition ease-in-out duration-150 2xl:max-w-[180px]">
-                            <div class="truncate">{{ Auth::user()->name }}</div>
+                        <button class="inline-flex max-w-[180px] items-center px-2 py-2 border border-transparent text-xs leading-4 font-bold rounded-md text-multirao-roxo bg-white hover:text-multirao-roxo/80 focus:outline-none transition ease-in-out duration-150">
+                            <div>{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4 text-multirao-roxo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -83,6 +80,13 @@
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Perfil') }}
                         </x-dropdown-link>
+
+                        @if(Auth::user()->isAdmin())
+                        <x-dropdown-link :href="route('importacao.criancas.index')">{{ __('Importar Crianças') }}</x-dropdown-link>
+                        <x-dropdown-link :href="route('configuracoes.index')">
+                            {{ __('Configurações') }}
+                        </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
@@ -102,8 +106,8 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center xl:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-multirao-roxo hover:text-multirao-roxo hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
+            <div class="order-4 col-start-2 -me-2 flex items-center justify-self-end md:hidden">
+                <button @click="open = ! open" :aria-expanded="open" aria-controls="responsive-navigation" aria-label="Abrir ou fechar menu" class="inline-flex items-center justify-center p-2 rounded-md text-multirao-roxo hover:text-multirao-roxo hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -114,7 +118,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden xl:hidden bg-white border-t border-gray-100">
+    <div id="responsive-navigation" :class="{'block': open, 'hidden': ! open}" class="hidden md:hidden bg-white border-t border-gray-100">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
                 {{ __('Início') }}
@@ -155,14 +159,15 @@
                 {{ __('Evasão') }}
             </x-responsive-nav-link>
 
+            <x-responsive-nav-link :href="route('mensagens.index')" :active="request()->routeIs('mensagens.*')">
+                {{ __('Mensagens') }}
+            </x-responsive-nav-link>
+
             @if(Auth::user()->isAdmin())
             <x-responsive-nav-link :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">
                 {{ __('Usuários') }}
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link :href="route('configuracoes.index')" :active="request()->routeIs('configuracoes.*')">
-                {{ __('Configurações') }}
-            </x-responsive-nav-link>
             @endif
             @endauth
         </div>
@@ -179,6 +184,13 @@
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Perfil') }}
                 </x-responsive-nav-link>
+
+                @if(Auth::user()->isAdmin())
+                <x-responsive-nav-link :href="route('importacao.criancas.index')" :active="request()->routeIs('importacao.criancas.*')">{{ __('Importar Crianças') }}</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('configuracoes.index')" :active="request()->routeIs('configuracoes.*')">
+                    {{ __('Configurações') }}
+                </x-responsive-nav-link>
+                @endif
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">

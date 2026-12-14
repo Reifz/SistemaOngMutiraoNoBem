@@ -4,7 +4,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
                 <div class="p-10 text-gray-900">
                     
-                    <div class="mb-8 border-b pb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="mb-8 border-b pb-6 flex flex-col sm:flex-row justify-between items-center gap-4 page-heading">
                         <div class="text-center sm:text-left">
                             <h2 class="text-2xl font-bold text-multirao-roxo mb-2">FICHA DE INSCRIÇÃO/ MATRÍCULA/ DESLIGAMENTO DA CRIANÇA E ADOLESCENTE </h2>
                             <p>Educandário Mutirão no Bem - Cidade Dutra</p>
@@ -27,7 +27,7 @@
                                 DADOS DA CRIANÇA/ ADOLESCENTE
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome da Cça/Adol:</label>
                                     <input type="text" name="crianca_nome" value="{{ $crianca->nome }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -200,7 +200,7 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Desempregada? (Mãe)</label>
-                                    <div class="flex gap-4 mt-2">
+                                    <div class="flex gap-4 mt-2 action-group">
                                         <label class="flex items-center text-sm"><input type="radio" name="mae_desempregada" value="1" class="mr-1"> Sim</label>
                                         <label class="flex items-center text-sm"><input type="radio" name="mae_desempregada" value="0" class="mr-1" checked> Não</label>
                                     </div>
@@ -208,7 +208,7 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Desempregado? (Pai)</label>
-                                    <div class="flex gap-4 mt-2">
+                                    <div class="flex gap-4 mt-2 action-group">
                                         <label class="flex items-center text-sm"><input type="radio" name="pai_desempregado" value="1" class="mr-1"> Sim</label>
                                         <label class="flex items-center text-sm"><input type="radio" name="pai_desempregado" value="0" class="mr-1" checked> Não</label>
                                     </div>
@@ -223,7 +223,7 @@
                                 MORADIA
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Endereço: </label>
                                     <input type="text" name="moradia_endereco" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -287,7 +287,7 @@
                                 TELEFONES e CONTATOS
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Celular</label>
                                     <input type="text" name="contato_celular" value="{{ $crianca->responsavel->telefone }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -325,7 +325,7 @@
 
                         <!-- Seção 4: Dados de Todos que Moram na Casa -->
                         <div class="mb-12 border-b pb-8">
-                            <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center justify-between mb-6 page-heading">
                                 <h3 class="text-lg font-bold text-multirao-roxo flex items-center">
                                     <span class="w-8 h-8 rounded-full bg-multirao-roxo text-white flex items-center justify-center mr-3 text-sm">4</span>
                                     DADOS DE TODOS QUE MORAM NA CASA
@@ -341,7 +341,7 @@
                             <div id="familiares-container">
                                 <!-- Primeiro Familiar (Padrão) -->
                                 <div class="familiar-row bg-gray-50 p-6 rounded-xl mb-6 border border-gray-200 relative">
-                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                         <div class="md:col-span-1">
                                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome</label>
                                             <input type="text" name="familiares[0][nome]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -402,7 +402,7 @@
                                 DADOS DO RESPONSÁVEL FAMILIAR COM QUEM O EDUCANDO MORA
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome do Responsável: </label>
                                     <input type="text" name="responsavel_nome" value="{{ $crianca->responsavel->nome }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -481,7 +481,7 @@
 
                             <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200 mt-4">
                                 <p class="text-sm text-gray-600 mb-4 font-semibold italic">Informações Socioeconômicas do Responsável:</p>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                     <div class="flex items-center space-x-2">
                                         <input type="checkbox" name="responsavel_tem_cadastro_unico" value="1" id="tem_cadastro_unico" class="rounded text-multirao-roxo focus:ring-multirao-roxo" {{ $crianca->responsavel->tem_cadastro_unico ? 'checked' : '' }}>
                                         <label for="tem_cadastro_unico" class="text-xs font-bold text-gray-700">POSSUI CADÚNICO?</label>
@@ -587,7 +587,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div class="md:col-span-1">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome</label>
                             <input type="text" name="familiares[${familiarIndex}][nome]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">

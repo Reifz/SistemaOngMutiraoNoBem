@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-xl font-bold text-multirao-roxo uppercase">Visualizar Mensagem</h2>
                     </div>
@@ -14,7 +14,7 @@
                 </div>
 
                 <div class="bg-gray-50 rounded-lg p-6 border mb-8">
-                    <div class="flex justify-between items-start mb-6 border-b pb-4">
+                    <div class="flex justify-between items-start mb-6 border-b pb-4 page-heading">
                         <div class="space-y-1">
                             <p class="text-xs font-bold text-multirao-roxo uppercase tracking-wider">De:</p>
                             <p class="text-sm font-bold text-gray-900">{{ $mensagem->remetente->name }}</p>
@@ -43,8 +43,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between mt-8 pt-6 border-t">
-                    @if($mensagem->destinatario_id === Auth::id())
+                <div class="flex items-center justify-between mt-8 pt-6 border-t page-heading">
+                    @if($mensagem->destinatario_id === Auth::id() && $mensagem->remetente && !$mensagem->remetente->trashed() && $mensagem->remetente->ativo)
                         <a href="{{ route('mensagens.create', ['destinatario_id' => $mensagem->remetente_id, 'crianca_id' => $mensagem->crianca_id]) }}" class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm flex items-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
                             Responder

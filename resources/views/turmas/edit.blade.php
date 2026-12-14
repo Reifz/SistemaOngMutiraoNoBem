@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-2xl font-bold text-multirao-roxo uppercase">Editar Turma: {{ $turma->nome }}</h2>
                     </div>
@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end pt-4 border-t">
+                    <div class="flex justify-end pt-4 border-t action-group">
                         <button type="submit" class="bg-multirao-roxo text-multirao-amarelo font-bold py-3 px-10 rounded shadow-lg hover:bg-opacity-90 transition uppercase tracking-widest text-sm">
                             Atualizar Turma
                         </button>

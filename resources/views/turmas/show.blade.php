@@ -8,11 +8,11 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8" style="border-top-color: {{ $turnoBorderColor }};">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-2xl font-bold text-multirao-roxo uppercase">{{ $turma->nome }}</h2>
                     </div>
-                    <div class="flex gap-4">
+                    <div class="flex gap-4 action-group">
                         <a href="{{ route('turmas.edit', $turma->id) }}" class="bg-multirao-amarelo text-multirao-roxo font-bold py-2 px-4 rounded shadow hover:bg-opacity-90 transition uppercase text-xs flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             Editar Turma
@@ -35,7 +35,7 @@
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
                     <div class="bg-gray-50 p-4 rounded-lg border {{ $turnoBadge }}">
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Turno</label>
                         <p class="text-lg font-bold text-multirao-roxo">{{ $turma->turno }}</p>
@@ -56,15 +56,15 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
                     <!-- Lista de Alunos Alocados -->
-                    <div class="lg:col-span-2">
+                    <div class="xl:col-span-2">
                         <h3 class="text-lg font-bold text-multirao-roxo mb-6 flex items-center uppercase border-b pb-2">
                             <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             Alunos Alocados ({{ $turma->criancas->count() }})
                         </h3>
                         
-                        <div class="bg-white border rounded-lg overflow-hidden">
+                        <div class="bg-white border rounded-lg table-scroll">
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-gray-50">
                                     <tr>

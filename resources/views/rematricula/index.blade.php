@@ -1,13 +1,17 @@
 <x-app-layout>
-    <div class="max-w-8xl mx-auto sm:px-7 lg:px-9">
+    <div class="max-w-8xl mx-auto sm:px-7 lg:px-9" x-data="{ helpOpen: false }">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6 text-gray-900">
                 <div class="mb-4">
-                    <div class="flex justify-between items-center mb-4 border-b pb-2">
+                    <div class="flex justify-between items-center mb-4 border-b pb-2 page-heading">
                         <h2 class="font-semibold text-xl text-multirao-roxo leading-tight uppercase">
-                            Arquitetura de Rematrícula (Histórico Anual)
+                            Rematrícula
                         </h2>
-                        <div class="flex gap-2">
+                        <div class="flex gap-2 action-group">
+                            <button type="button" x-on:click="helpOpen = !helpOpen" x-bind:aria-expanded="helpOpen" aria-controls="rematricula-help" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 border border-indigo-200 rounded-md font-bold text-sm text-multirao-roxo hover:bg-indigo-100 transition">
+                                <span aria-hidden="true" class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-current">?</span>
+                                Como funciona
+                            </button>
                             <a href="{{ route('rematricula.anos.index') }}" class="inline-flex items-center px-4 py-2 bg-multirao-amarelo border border-transparent rounded-md font-bold text-xs text-multirao-roxo uppercase tracking-widest hover:bg-opacity-90 transition shadow-sm">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                 Gerenciar Períodos
@@ -18,7 +22,9 @@
                         </div>
                     </div>
                     
-                    <form action="{{ route('rematricula.index') }}" method="POST" class="flex flex-wrap items-end gap-3">
+                    @include('rematricula.partials.como-funciona')
+
+                    <form action="{{ route('rematricula.index') }}" method="POST" class="filter-form">
                         @csrf
                         <div class="flex-1 min-w-[200px]">
                             <label for="nome" class="block text-xs font-bold text-multirao-roxo uppercase tracking-wider mb-1">Criança</label>
@@ -38,9 +44,9 @@
                             </select>
                         </div>
 
-                        <div class="block mt-1 w-full flex gap-2">
+                        <div class="filter-actions">
                             <button type="submit" class="flex-1 text-center bg-multirao-roxo hover:bg-opacity-90 text-white px-6 py-2 rounded-md text-sm font-bold shadow-sm transition duration-300">
-                                Filtrar Histórico
+                                Buscar
                             </button>
                             
                             <button type="submit" name="clear" value="1" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md text-sm font-bold transition duration-300">
@@ -58,7 +64,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-lg font-bold text-multirao-roxo mb-4 border-b pb-2">
-                        Listagem de Crianças e Ciclos Anuais
+                        Lista de crianças
                     </h3>
 
                     @if(session('success'))

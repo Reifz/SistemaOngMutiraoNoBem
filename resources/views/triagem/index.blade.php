@@ -7,7 +7,7 @@
                         Triagem (Pré-Inscrições Recebidas)
                     </h2>
                     
-                    <form action="{{ route('triagem.index') }}" method="POST" class="flex flex-wrap items-end gap-3">
+                    <form action="{{ route('triagem.index') }}" method="POST" class="filter-form">
                         @csrf
                         <div class="flex-1 min-w-[140px]">
                             <label for="nome" class="block text-xs font-bold text-multirao-roxo uppercase tracking-wider mb-1">Criança</label>
@@ -35,7 +35,7 @@
                             </select>
                         </div>
 
-                        <div class="block mt-1 w-full flex gap-2">
+                        <div class="filter-actions">
                             <button type="submit" class="flex-1 text-center bg-multirao-roxo hover:bg-opacity-90 text-white px-6 py-2 rounded-md text-sm font-bold shadow-sm transition duration-300">
                                 Filtrar Triagem
                             </button>
@@ -99,7 +99,7 @@
                                                 <div class="text-[12px] text-gray-400">{{ $crianca->responsavel->telefone }}</div>
                                             </td>
                                             <td class="py-3 px-6 text-center">
-                                                <div class="flex gap-2 justify-center">
+                                                <div class="flex gap-2 justify-center action-group">
 
                                                     @if(!in_array($crianca->status, ['REJEITADO', 'PENDENTE_MATRICULA', 'DESISTENTE']))
                                                     <a href="{{ route('triagem.show', $crianca->id) }}" class="bg-multirao-roxo hover:bg-opacity-90 text-white font-bold py-1 px-3 rounded text-xs transition duration-300 shadow-sm">

@@ -65,9 +65,10 @@ class TurmaController extends Controller
         $turma = Turma::with('criancas.responsavel')->findOrFail($id);
         
         // Crianças disponíveis para alocação (Status: ANAMNESE_CONCLUIDA ou REMATRICULADA e sem turma)
-        $criancasDisponiveis = Crianca::whereIn('status', ['ANAMNESE_CONCLUIDA', 'REMATRICULADA'])
-                                      ->whereNull('turma_id')
-                                      ->get();
+        $criancasDisponiveis = Crianca::whereHas('matriculas', function ($query) {
+            $query->whereHas('anoLetivo', fn ($year) => $year->where('status_ativo', true))
+                ->whereIn('status', ['ANAMNESE_CONCLUIDA', 'REMATRICULADA'])->whereNull('turma_id');
+        })->get();
 
         return view('turmas.show', compact('turma', 'criancasDisponiveis'));
     }
@@ -84,6 +85,13 @@ class TurmaController extends Controller
         $resultado = DB::transaction(function () use ($request, $id) {
             $turma = Turma::query()->lockForUpdate()->findOrFail($id);
             $crianca = Crianca::query()->lockForUpdate()->findOrFail($request->integer('crianca_id'));
+
+            $matriculaAtiva = $crianca->matriculas()
+                ->whereHas('anoLetivo', fn ($year) => $year->where('status_ativo', true))
+                ->lockForUpdate()->first();
+            if (!$matriculaAtiva) {
+                return ['error' => 'A criança não possui matrícula no ano letivo ativo.'];
+            }
 
             if (!$turma->ativa) {
                 return ['error' => 'Não é possível alocar crianças em uma turma inativa.'];

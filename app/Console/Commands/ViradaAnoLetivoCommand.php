@@ -2,10 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\Crianca;
 use App\Models\AnoLetivo;
+use App\Models\Crianca;
 use App\Models\Matricula;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class ViradaAnoLetivoCommand extends Command
 {
@@ -14,7 +15,7 @@ class ViradaAnoLetivoCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'app:virada-ano-letivo {--force : Executa a virada mesmo que não seja a data configurada}';
+    protected $signature = 'app:virada-ano-letivo {--force : Mantido por compatibilidade; a data de abertura continua obrigatória}';
 
     /**
      * The console command description.
@@ -29,25 +30,39 @@ class ViradaAnoLetivoCommand extends Command
     public function handle()
     {
         $hoje = now()->toDateString();
-        $anoParaVirada = AnoLetivo::where('data_virada', $hoje)->first();
+        $anoParaVirada = AnoLetivo::whereDate('data_virada', '<=', $hoje)->orderByDesc('ano')->first();
 
-        if (!$anoParaVirada && !$this->option('force')) {
+        if (! $anoParaVirada && ! $this->option('force')) {
             $this->warn("Hoje ($hoje) não há nenhum Ano Letivo configurado para virada.");
-            $this->info("Configure a data de virada na tela de Gestão de Períodos.");
+            $this->info('Configure a data de virada na tela de Gestão de Períodos.');
+
             return;
         }
 
-        if (!$anoParaVirada && $this->option('force')) {
+        if (! $anoParaVirada && $this->option('force')) {
             $proximoAnoNum = now()->year + 1;
             $anoParaVirada = AnoLetivo::where('ano', $proximoAnoNum)->first();
-            
-            if (!$anoParaVirada) {
-                $this->error("Nenhum Ano Letivo futuro encontrado para forçar a virada.");
+
+            if (! $anoParaVirada) {
+                $this->error('Nenhum Ano Letivo futuro encontrado para forçar a virada.');
+
                 return;
             }
         }
 
-        $this->info("Executando virada para o Ano Letivo: " . $anoParaVirada->ano);
+        if (! $anoParaVirada->data_virada || now()->lessThan($anoParaVirada->data_virada)) {
+            $this->warn('A data de virada configurada ainda não foi atingida.');
+
+            return;
+        }
+        $this->info('Executando virada para o Ano Letivo: '.$anoParaVirada->ano);
+
+        $anoAtivo = AnoLetivo::atual();
+        if ($anoAtivo && $anoParaVirada->ano < $anoAtivo->ano) {
+            $this->warn('A virada automática não pode retroceder o ano letivo ativo.');
+
+            return;
+        }
 
         $mapping = [
             'Pré' => '1º ano',
@@ -70,46 +85,53 @@ class ViradaAnoLetivoCommand extends Command
             '6º Ano' => '7º ano',
         ];
 
-        $anoAnteriorNum = $anoParaVirada->ano - 1;
-        $anoAnterior = AnoLetivo::where('ano', $anoAnteriorNum)->first();
-
+        $anoAnterior = AnoLetivo::where('ano', '<', $anoParaVirada->ano)->orderByDesc('ano')->first();
         $query = Crianca::query();
         if ($anoAnterior) {
-            $query->whereHas('matriculas', function($q) use ($anoAnterior) {
+            $query->whereHas('matriculas', function ($q) use ($anoAnterior) {
                 $q->where('ano_letivo_id', $anoAnterior->id)
-                  ->whereNotIn('status', ['EVADIDA', 'REJEITADA', 'DESLIGADA']);
+                    ->elegivelRematricula();
             });
         }
 
+        if (! $anoAnterior) {
+            $query->whereRaw('1 = 0');
+        }
         $criancas = $query->get();
         $total = 0;
 
         foreach ($criancas as $crianca) {
-            $ultimaMat = $crianca->matriculas()->orderBy('id', 'desc')->first();
-            $jaTem = Matricula::where('crianca_id', $crianca->id)
-                ->where('ano_letivo_id', $anoParaVirada->id)
-                ->exists();
+            DB::transaction(function () use ($crianca, $anoAnterior, $anoParaVirada, $mapping, &$total) {
+                Crianca::whereKey($crianca->id)->lockForUpdate()->firstOrFail();
+                $ultimaMat = $crianca->matriculas()->where('ano_letivo_id', $anoAnterior->id)->elegivelRematricula()->first();
+                if (! $ultimaMat) {
+                    return;
+                }
+                $jaTem = Matricula::where('crianca_id', $crianca->id)
+                    ->where('ano_letivo_id', $anoParaVirada->id)
+                    ->exists();
 
-            if (!$jaTem) {
-                $novaSerie = ($ultimaMat && isset($mapping[$ultimaMat->serie])) 
-                    ? $mapping[$ultimaMat->serie] 
-                    : ($crianca->serie ? ($mapping[$crianca->serie] ?? $crianca->serie) : null);
+                if (! $jaTem) {
+                    $novaSerie = ($ultimaMat && isset($mapping[$ultimaMat->serie]))
+                        ? $mapping[$ultimaMat->serie]
+                        : ($crianca->serie ? ($mapping[$crianca->serie] ?? $crianca->serie) : null);
 
-                Matricula::create([
-                    'crianca_id' => $crianca->id,
-                    'ano_letivo_id' => $anoParaVirada->id,
-                    'turma_id' => null,
-                    'escola' => $ultimaMat ? $ultimaMat->escola : $crianca->escola,
-                    'tipo_escola' => $ultimaMat ? $ultimaMat->tipo_escola : $crianca->tipo_escola,
-                    'serie' => $novaSerie,
-                    'periodo_escolar' => $ultimaMat ? $ultimaMat->periodo_escolar : $crianca->periodo_escolar,
-                    'periodo_ong' => $ultimaMat ? $ultimaMat->periodo_ong : $crianca->periodo_ong,
-                    'status' => 'PENDENTE_REMATRICULA_MATRICULA',
-                ]);
+                    Matricula::create([
+                        'crianca_id' => $crianca->id,
+                        'ano_letivo_id' => $anoParaVirada->id,
+                        'turma_id' => null,
+                        'escola' => $ultimaMat ? $ultimaMat->escola : $crianca->escola,
+                        'tipo_escola' => $ultimaMat ? $ultimaMat->tipo_escola : $crianca->tipo_escola,
+                        'serie' => $novaSerie,
+                        'periodo_escolar' => $ultimaMat ? $ultimaMat->periodo_escolar : $crianca->periodo_escolar,
+                        'periodo_ong' => $ultimaMat ? $ultimaMat->periodo_ong : $crianca->periodo_ong,
+                        'status' => 'PENDENTE_REMATRICULA_MATRICULA',
+                    ]);
 
-                $this->line("Criança #{$crianca->id} ({$crianca->nome}): Matriculada para {$anoParaVirada->ano} na série {$novaSerie}");
-                $total++;
-            }
+                    $this->line("Criança #{$crianca->id} ({$crianca->nome}): Matriculada para {$anoParaVirada->ano} na série {$novaSerie}");
+                    $total++;
+                }
+            });
         }
 
         // Ativa o ano da virada e sincroniza

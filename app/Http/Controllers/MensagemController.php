@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Crianca;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class MensagemController extends Controller
 {
@@ -52,7 +53,7 @@ class MensagemController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'destinatario_id' => 'required|exists:users,id',
+            'destinatario_id' => ['required', Rule::exists('users', 'id')->whereNull('deleted_at')->where('ativo', true)],
             'crianca_id' => 'nullable|exists:criancas,id',
             'mensagem' => 'required|string',
         ]);

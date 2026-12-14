@@ -59,8 +59,8 @@
                 <td><span class="label">Nascimento</span><span class="value">{{ $crianca->data_nascimento ? $crianca->data_nascimento->format('d/m/Y') : '---' }}</span></td>
                 <td><span class="label">Cor/Raça</span><span class="value">{{ $crianca->cor_raca ?? '---' }}</span></td>
                 <td><span class="label">Naturalidade</span><span class="value">{{ $crianca->naturalidade ?? '---' }}</span></td>
-                <td><span class="label">PCD</span><span class="value">{{ $crianca->possui_deficiencia ? 'SIM' : 'NÃO' }}</span></td>
-                <td><span class="label">Está na Escola</span><span class="value">{{ $crianca->esta_na_escola ? 'SIM' : 'NÃO' }}</span></td>
+                <td><span class="label">PCD</span><span class="value">{{ $crianca->possui_deficiencia === null ? 'Não informado' : ($crianca->possui_deficiencia ? 'SIM' : 'NÃO') }}</span></td>
+                <td><span class="label">Está na Escola</span><span class="value">{{ $crianca->esta_na_escola === null ? 'Não informado' : ($crianca->esta_na_escola ? 'SIM' : 'NÃO') }}</span></td>
             </tr>
             <tr>
                 <td><span class="label">Inscrição</span><span class="value">{{ $crianca->data_inscricao ? $crianca->data_inscricao->format('d/m/Y') : '---' }}</span></td>
@@ -161,9 +161,9 @@
                     <td>{{ $familiar->data_nascimento ? $familiar->data_nascimento->format('d/m/Y') : '---' }}</td>
                     <td>{{ $familiar->grau_parentesco }}</td>
                     <td>{{ $familiar->grau_instrucao }} {{ $familiar->estuda ? '(Estuda)' : '' }}</td>
-                    <td>{{ $familiar->inserido_cca ? 'SIM' : 'NÃO' }}</td>
+                    <td>{{ $familiar->inserido_cca === null ? 'Não informado' : ($familiar->inserido_cca ? 'SIM' : 'NÃO') }}</td>
                     <td>{{ $familiar->profissao }}</td>
-                    <td>R$ {{ number_format($familiar->renda, 2, ',', '.') }}</td>
+                    <td>R$ {{ $familiar->renda === null ? 'Não informado' : number_format($familiar->renda, 2, ',', '.') }}</td>
                 </tr>
                 {{-- @if($familiar->fatores_risco)
                 <tr>
@@ -194,9 +194,9 @@
             </tr>
             <tr>
                 <td><span class="label">Profissão</span><span class="value">{{ $crianca->responsavel->profissao ?? '---' }} {{ $crianca->responsavel->desempregado ? '(Desempregado)' : '' }}</span></td>
-                <td><span class="label">CadÚnico</span><span class="value">{{ $crianca->responsavel->tem_cadastro_unico ? 'SIM' : 'NÃO' }}</span></td>
-                <td><span class="label">Transferência Renda</span><span class="value">{{ $crianca->responsavel->recebe_transferencia_renda ? 'SIM' : 'NÃO' }}</span></td>
-                <td><span class="label">BPC</span><span class="value">{{ $crianca->responsavel->recebe_bpc ? 'SIM' : 'NÃO' }}</span></td>
+                <td><span class="label">CadÚnico</span><span class="value">{{ $crianca->responsavel->tem_cadastro_unico === null ? 'Não informado' : ($crianca->responsavel->tem_cadastro_unico ? 'SIM' : 'NÃO') }}</span></td>
+                <td><span class="label">Transferência Renda</span><span class="value">{{ $crianca->responsavel->recebe_transferencia_renda === null ? 'Não informado' : ($crianca->responsavel->recebe_transferencia_renda ? 'SIM' : 'NÃO') }}</span></td>
+                <td><span class="label">BPC</span><span class="value">{{ $crianca->responsavel->recebe_bpc === null ? 'Não informado' : ($crianca->responsavel->recebe_bpc ? 'SIM' : 'NÃO') }}</span></td>
             </tr>
             @if($crianca->responsavel->fatores_risco)
             <tr>

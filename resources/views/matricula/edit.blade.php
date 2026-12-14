@@ -4,7 +4,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
                 <div class="p-10 text-gray-900">
                     
-                    <div class="mb-8 text-center border-b pb-6 flex justify-between items-center">
+                    <div class="mb-8 text-center border-b pb-6 flex justify-between items-center page-heading">
                         <div class="text-left">
                             <h2 class="text-2xl font-bold text-multirao-roxo mb-2">EDITAR FICHA DE MATRÍCULA</h2>
                         </div>
@@ -24,7 +24,7 @@
                                 DADOS DA CRIANÇA/ ADOLESCENTE
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome da Cça/Adol:</label>
                                     <input type="text" name="crianca_nome" value="{{ $crianca->nome }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -81,10 +81,7 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Está na Escola: </label>
-                                    <select name="crianca_esta_na_escola" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                        <option value="1" {{ $crianca->esta_na_escola ? 'selected' : '' }}>Sim</option>
-                                        <option value="0" {{ !$crianca->esta_na_escola ? 'selected' : '' }}>Não</option>
-                                    </select>
+                                    <x-nullable-boolean name="crianca_esta_na_escola" :value="$crianca->esta_na_escola" />
                                 </div>
 
                                <div class="md:col-span-1">
@@ -142,10 +139,7 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Pessoa com deficiência: </label>
-                                    <select name="crianca_possui_deficiencia" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                        <option value="1" {{ $crianca->possui_deficiencia ? 'selected' : '' }}>Sim</option>
-                                        <option value="0" {{ !$crianca->possui_deficiencia ? 'selected' : '' }}>Não</option>
-                                    </select>
+                                    <x-nullable-boolean name="crianca_possui_deficiencia" :value="$crianca->possui_deficiencia" />
                                 </div>
 
                                 <div class="md:col-span-1">
@@ -200,17 +194,15 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Desempregada? (Mãe)</label>
-                                    <div class="flex gap-4 mt-2">
-                                        <label class="flex items-center text-sm"><input type="radio" name="mae_desempregada" value="1" class="mr-1" {{ ($mae && $mae->desempregado) ? 'checked' : '' }}> Sim</label>
-                                        <label class="flex items-center text-sm"><input type="radio" name="mae_desempregada" value="0" class="mr-1" {{ ($mae && !$mae->desempregado) ? 'checked' : '' }}> Não</label>
+                                    <div class="flex gap-4 mt-2 action-group">
+                                        <x-nullable-boolean name="mae_desempregada" :value="$mae?->desempregado" />
                                     </div>
                                 </div>
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Desempregado? (Pai)</label>
-                                    <div class="flex gap-4 mt-2">
-                                        <label class="flex items-center text-sm"><input type="radio" name="pai_desempregado" value="1" class="mr-1" {{ ($pai && $pai->desempregado) ? 'checked' : '' }}> Sim</label>
-                                        <label class="flex items-center text-sm"><input type="radio" name="pai_desempregado" value="0" class="mr-1" {{ ($pai && !$pai->desempregado) ? 'checked' : '' }}> Não</label>
+                                    <div class="flex gap-4 mt-2 action-group">
+                                        <x-nullable-boolean name="pai_desempregado" :value="$pai?->desempregado" />
                                     </div>
                                 </div>
                             </div>
@@ -223,7 +215,7 @@
                                 MORADIA
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Endereço: </label>
                                     <input type="text" name="moradia_endereco" value="{{ $crianca->moradia->endereco ?? '' }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -296,7 +288,7 @@
                                 $contatoRecado = $crianca->responsavel->contatos->where('tipo', 'RECADO')->first();
                             @endphp
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Celular</label>
                                     <input type="text" name="contato_celular" value="{{ $contatoCelular->numero ?? $crianca->responsavel->telefone }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -334,7 +326,7 @@
 
                         <!-- Seção 4: Dados de Todos que Moram na Casa -->
                         <div class="mb-12 border-b pb-8">
-                            <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center justify-between mb-6 page-heading">
                                 <h3 class="text-lg font-bold text-multirao-roxo flex items-center">
                                     <span class="w-8 h-8 rounded-full bg-multirao-roxo text-white flex items-center justify-center mr-3 text-sm">4</span>
                                     DADOS DE TODOS QUE MORAM NA CASA
@@ -355,7 +347,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                             </svg>
                                         </button>
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome</label>
                                                 <input type="text" name="familiares[{{ $index }}][nome]" value="{{ $familiar->nome }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -376,18 +368,12 @@
 
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Estuda ?</label>
-                                                <select name="familiares[{{ $index }}][estuda]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                                    <option value="1" {{ $familiar->estuda ? 'selected' : '' }}>Sim</option>
-                                                    <option value="0" {{ !$familiar->estuda ? 'selected' : '' }}>Não</option>
-                                                </select>
+                                                <x-nullable-boolean name="familiares[{{ $index }}][estuda]" :value="$familiar->estuda" />
                                             </div>
 
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Inserido em CCA ?</label>
-                                                <select name="familiares[{{ $index }}][inserido_cca]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                                    <option value="1" {{ $familiar->inserido_cca ? 'selected' : '' }}>Sim</option>
-                                                    <option value="0" {{ !$familiar->inserido_cca ? 'selected' : '' }}>Não</option>
-                                                </select>
+                                                <x-nullable-boolean name="familiares[{{ $index }}][inserido_cca]" :value="$familiar->inserido_cca" />
                                             </div>
 
                                              <div class="md:col-span-1">
@@ -409,7 +395,7 @@
                                 @empty
                                     <!-- Caso não tenha familiares, exibe um vazio pronto para preencher -->
                                     <div class="familiar-row bg-gray-50 p-6 rounded-xl mb-6 border border-gray-200 relative">
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome</label>
                                                 <input type="text" name="familiares[0][nome]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -430,18 +416,12 @@
 
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Estuda ?</label>
-                                                <select name="familiares[0][estuda]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                                    <option value="1">Sim</option>
-                                                    <option value="0">Não</option>
-                                                </select>
+                                                <x-nullable-boolean name="familiares[0][estuda]" :value="null" />
                                             </div>
 
                                             <div class="md:col-span-1">
                                                 <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Inserido em CCA ?</label>
-                                                <select name="familiares[0][inserido_cca]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                                    <option value="1">Sim</option>
-                                                    <option value="0">Não</option>
-                                                </select>
+                                                <x-nullable-boolean name="familiares[0][inserido_cca]" :value="null" />
                                             </div>
 
                                              <div class="md:col-span-1">
@@ -471,7 +451,7 @@
                                 DADOS DO RESPONSÁVEL FAMILIAR COM QUEM O EDUCANDO MORA
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome do Responsável: </label>
                                     <input type="text" name="responsavel_nome" value="{{ $crianca->responsavel->nome }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
@@ -505,11 +485,18 @@
 
                                 <div class="md:col-span-1">
                                     <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Grau de Instrução:</label>
+                                    @php
+                                        $escolaridades = ['Analfabeto','Ensino Fundamental','Ensino Fundamental Completo','Ensino Fundamental Incompleto','Ensino Médio','Ensino Médio Completo','Ensino Médio Incompleto','Ensino Superior','Ensino Superior Completo','Ensino Superior Incompleto'];
+                                        $escolaridadeAtual = old('responsavel_grau_instrucao', $crianca->responsavel->grau_instrucao);
+                                        if ($escolaridadeAtual && !in_array($escolaridadeAtual, $escolaridades, true)) {
+                                            $escolaridades[] = $escolaridadeAtual;
+                                        }
+                                    @endphp
                                     <select name="responsavel_grau_instrucao" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                        <option value="Analfabeto" {{ $crianca->responsavel->grau_instrucao == 'Analfabeto' ? 'selected' : '' }}>Analfabeto</option>
-                                        <option value="Ensino Fundamental" {{ $crianca->responsavel->grau_instrucao == 'Ensino Fundamental' ? 'selected' : '' }}>Ensino Fundamental</option>
-                                        <option value="Ensino Médio" {{ $crianca->responsavel->grau_instrucao == 'Ensino Médio' ? 'selected' : '' }}>Ensino Médio</option>
-                                        <option value="Ensino Superior" {{ $crianca->responsavel->grau_instrucao == 'Ensino Superior' ? 'selected' : '' }}>Ensino Superior</option>
+                                        <option value="" @selected(!$escolaridadeAtual)>Não informado</option>
+                                        @foreach($escolaridades as $escolaridade)
+                                            <option value="{{ $escolaridade }}" @selected($escolaridadeAtual === $escolaridade)>{{ $escolaridade }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
 
@@ -550,17 +537,17 @@
 
                             <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200 mt-4">
                                 <p class="text-sm text-gray-600 mb-4 font-semibold italic">Informações Socioeconômicas do Responsável:</p>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                     <div class="flex items-center space-x-2">
-                                        <input type="checkbox" name="responsavel_tem_cadastro_unico" value="1" id="tem_cadastro_unico" class="rounded text-multirao-roxo focus:ring-multirao-roxo" {{ $crianca->responsavel->tem_cadastro_unico ? 'checked' : '' }}>
+                                        <x-nullable-boolean name="responsavel_tem_cadastro_unico" id="tem_cadastro_unico" :value="$crianca->responsavel->tem_cadastro_unico" class="w-auto" />
                                         <label for="tem_cadastro_unico" class="text-xs font-bold text-gray-700">POSSUI CADÚNICO?</label>
                                     </div>
                                     <div class="flex items-center space-x-2">
-                                        <input type="checkbox" name="responsavel_recebe_transferencia_renda" value="1" id="recebe_transferencia_renda" class="rounded text-multirao-roxo focus:ring-multirao-roxo" {{ $crianca->responsavel->recebe_transferencia_renda ? 'checked' : '' }}>
+                                        <x-nullable-boolean name="responsavel_recebe_transferencia_renda" id="recebe_transferencia_renda" :value="$crianca->responsavel->recebe_transferencia_renda" class="w-auto" />
                                         <label for="recebe_transferencia_renda" class="text-xs font-bold text-gray-700">RECEBE BOLSA FAMÍLIA/AUXÍLIO?</label>
                                     </div>
                                     <div class="flex items-center space-x-2">
-                                        <input type="checkbox" name="responsavel_recebe_bpc" value="1" id="recebe_bpc" class="rounded text-multirao-roxo focus:ring-multirao-roxo" {{ $crianca->responsavel->recebe_bpc ? 'checked' : '' }}>
+                                        <x-nullable-boolean name="responsavel_recebe_bpc" id="recebe_bpc" :value="$crianca->responsavel->recebe_bpc" class="w-auto" />
                                         <label for="recebe_bpc" class="text-xs font-bold text-gray-700">RECEBE BPC?</label>
                                     </div>
                                 </div>
@@ -579,7 +566,7 @@
                                 Anexos e Documentos (Substituir se desejar)
                             </h3>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                                 <div class="border-2 border-dashed border-gray-300 p-6 rounded-lg text-center hover:border-multirao-roxo transition duration-300 {{ $crianca->responsavel->anexo_rg ? 'bg-green-50' : '' }}">
                                     <label class="block text-sm font-bold text-gray-700 mb-2">RG ou CNH do Responsável</label>
                                     @if($crianca->responsavel->anexo_rg)
@@ -696,7 +683,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div class="md:col-span-1">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome</label>
                             <input type="text" name="familiares[${familiarIndex}][nome]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -716,6 +703,7 @@
                         <div class="md:col-span-1">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Estuda ?</label>
                             <select name="familiares[${familiarIndex}][estuda]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
+                                <option value="">Não informado</option>
                                 <option value="1">Sim</option>
                                 <option value="0">Não</option>
                             </select>
@@ -723,6 +711,7 @@
                         <div class="md:col-span-1">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Inserido em CCA ?</label>
                             <select name="familiares[${familiarIndex}][inserido_cca]" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
+                                <option value="">Não informado</option>
                                 <option value="1">Sim</option>
                                 <option value="0">Não</option>
                             </select>

@@ -2,7 +2,7 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 py-6">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-4 border-multirao-roxo">
             <div class="p-6">
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div class="flex justify-between items-center mb-6 border-b pb-4 page-heading">
                     <h2 class="text-2xl font-bold text-multirao-roxo uppercase">
                         Formulário de Anamnese (Saúde e Histórico)
                     </h2>
@@ -12,7 +12,7 @@
                 <form action="{{ route('anamnese.store', $crianca->id) }}" method="POST">
                     @csrf
                     
-                    <div class="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200 flex justify-between items-center">
+                    <div class="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200 flex justify-between items-center page-heading">
                         <div>
                             <h3 class="text-sm font-bold text-gray-700 uppercase mb-2">Paciente:</h3>
                             <p class="text-lg font-bold text-multirao-roxo">{{ $crianca->nome }}</p>
@@ -25,7 +25,7 @@
 
                     <!-- Seção 0: Informação -->
                     <div class="space-y-6 mb-8 bg-blue-50 p-6 rounded-xl border border-blue-100 shadow-sm">
-                        <h3 class="text-lg font-bold text-multirao-roxo uppercase border-b-2 border-multirao-roxo/20 pb-1 flex items-center gap-2">
+                        <h3 class="text-lg font-bold text-multirao-roxo uppercase border-b-2 border-multirao-roxo/20 pb-1 flex items-center gap-2 action-group">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                             </svg>
@@ -104,7 +104,7 @@
                     <!-- Seção 3: História Escolar -->
                     <div class="space-y-6 mb-8">
                         <h3 class="text-lg font-bold text-multirao-roxo uppercase border-b-2 border-multirao-roxo/20 pb-1">História Escolar</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="grid gap-6 form-grid">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1 tracking-tight">Entrou com que idade na escola?</label>
                                 <input type="text" name="idade_entrada_escola" value="{{ $dados['idade_entrada_escola'] ?? '' }}" class="w-full rounded-md border-gray-300 shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
@@ -289,7 +289,7 @@
                         </div>
                     </div>
 
-                    <div class="flex gap-4 mt-12 border-t pt-8">
+                    <div class="flex gap-4 mt-12 border-t pt-8 action-group">
                         <a href="{{ route('anamnese.index') }}" class="px-6 py-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-lg transition duration-300 uppercase tracking-widest text-center flex-1">
                             Cancelar
                         </a>

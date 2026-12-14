@@ -9,7 +9,7 @@
                         Aniversariantes de Hoje
                     </h3>
                     @forelse($aniversariantes as $niver)
-                        <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0">
+                        <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0 page-heading">
                             <span class="text-sm font-bold text-gray-700">{{ $niver->nome }}</span>
                             <span class="text-[10px] bg-multirao-amarelo text-multirao-roxo font-black px-2 py-1 rounded-full uppercase">{{ $niver->data_nascimento->age }} Anos</span>
                         </div>
@@ -26,7 +26,7 @@
                         Alertas de Triagem (> 5 dias)
                     </h3>
                     @forelse($alertasTriagem as $alerta)
-                        <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0">
+                        <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0 page-heading">
                             <div class="flex flex-col">
                                 <span class="text-sm font-bold text-gray-700">{{ $alerta->nome }}</span>
                                 <span class="text-[9px] text-red-400 font-bold uppercase">Parado há {{ $alerta->created_at->diffInDays() }} dias</span>
@@ -51,7 +51,7 @@
                         {{ __('Filtrar as inscrições recebidas') }}
                     </h2>
                     
-                    <form action="{{ route('dashboard') }}" method="POST" class="flex flex-wrap items-end gap-3">
+                    <form action="{{ route('dashboard') }}" method="POST" class="filter-form">
                         @csrf
                         <div class="flex-1 min-w-[200px]">
                             <label for="nome" class="block text-xs font-bold text-multirao-roxo uppercase tracking-wider mb-1">Criança</label>
@@ -80,7 +80,7 @@
                             </select>
                         </div>
 
-                        <div class="block mt-1 w-full flex gap-2">
+                        <div class="filter-actions">
                             <button type="submit" class="flex-1 text-center bg-multirao-roxo hover:bg-opacity-90 text-white px-6 py-2 rounded-md text-sm font-bold shadow-sm transition duration-300">
                                 Filtrar
                             </button>
@@ -164,7 +164,7 @@
                                                 @endif
                                             </td>
                                             <td class="py-3 px-6 text-center">
-                                                <div class="flex gap-2 justify-center">
+                                                <div class="flex gap-2 justify-center action-group">
                                                     <a href="{{ route('triagem.show', $crianca->id) }}" class="bg-multirao-roxo hover:bg-opacity-90 text-white font-bold py-1 px-3 rounded text-xs transition duration-300 shadow-sm">
                                                         Visualizar
                                                     </a>
