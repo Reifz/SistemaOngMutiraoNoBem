@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.3.1...v1.4.0) (2026-12-14)
+
+
+### Features
+
+* permite excluir crianca e trata respostas desconhecidas no Excel ([eff378e](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/eff378efce978effa1caa206e34c6f57c16fe11f))
+
 ## [1.3.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.3.0...v1.3.1) (2026-12-14)
 
 
