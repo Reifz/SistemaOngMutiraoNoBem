@@ -62,7 +62,10 @@ class ValidadorFicha
             $sameCpf = $child['cpf'] && NormalizadorFicha::documento($existing->cpf, 11) === $child['cpf'];
             $sameIdentity = NormalizadorFicha::nome($existing->nome) === NormalizadorFicha::nome($child['nome'])
                 && $existing->data_nascimento->format('Y-m-d') === $child['data_nascimento'];
-            if ($sameCpf || $sameIdentity) {
+            if ($sameCpf && ! $sameIdentity) {
+                throw ValidationException::withMessages(['arquivo' => "1.Matrícula!B9: revise o CPF da criança {$child['nome']}, pois esse mesmo CPF já aparece no cadastro da criança #{$existing->id} — {$existing->nome}. Confira o documento nas duas fichas e corrija a informação incorreta antes de importar novamente."]);
+            }
+            if ($sameIdentity) {
                 throw ValidationException::withMessages(['arquivo' => "1.Matrícula!B4/F5/B9: criança já cadastrada: #{$existing->id} — {$existing->nome}. Consulte o histórico desse cadastro."]);
             }
         }

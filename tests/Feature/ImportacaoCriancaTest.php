@@ -279,7 +279,16 @@ class ImportacaoCriancaTest extends TestCase
     {
         $this->enviar()->assertSessionHasNoErrors();
         $year = AnoLetivo::create(['ano' => 2025, 'status_ativo' => false]);
-        $this->enviar(null, $year)->assertSessionHasErrors('arquivo');
+        $existing = Crianca::firstOrFail();
+        $this->enviar(null, $year)->assertSessionHasErrors([
+            'arquivo' => "1.Matrícula!B4/F5/B9: criança já cadastrada: #{$existing->id} — {$existing->nome}. Consulte o histórico desse cadastro.",
+        ]);
+        $this->enviar(FichaExcelFactory::arquivo([
+            'B4' => 'Nome da Cça/Adol: Outra Criança',
+            'F5' => 'Data de Nascimento: 25/06/2018',
+        ]))->assertSessionHasErrors([
+            'arquivo' => "1.Matrícula!B9: revise o CPF da criança Outra Criança, pois esse mesmo CPF já aparece no cadastro da criança #{$existing->id} — {$existing->nome}. Confira o documento nas duas fichas e corrija a informação incorreta antes de importar novamente.",
+        ]);
         $this->enviar(FichaExcelFactory::arquivo(['B4' => 'Nome da Cça/Adol:  CRIANCA   FICTICIA SILVA ', 'B9' => 'CPF:']))->assertSessionHasErrors('arquivo');
         $this->assertDatabaseCount('criancas', 1);
         $this->assertDatabaseCount('matriculas', 1);
