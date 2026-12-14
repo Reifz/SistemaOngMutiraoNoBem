@@ -16,7 +16,7 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-end mt-4 action-group">
             <x-primary-button>
                 {{ __('Enviar Link para Redefinir Senha') }}
             </x-primary-button>

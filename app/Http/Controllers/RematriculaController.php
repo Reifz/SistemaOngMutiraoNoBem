@@ -47,18 +47,17 @@ class RematriculaController extends Controller
 
             $query = Crianca::with(['matriculas.anoLetivo', 'matriculas.turma', 'responsavel']);
 
-            // REGRA: Apenas crianças que precisam de rematrícula.
-            // 1. Devem ter matrícula ativa (concluída) com status 'EM_TURMA' em algum ano letivo anterior.
+            // Elegíveis: matrícula EM_TURMA no ano anterior cadastrado.
             if ($anoAnterior) {
                 $query->whereHas('matriculas', function($q) use ($anoAnterior) {
                     $q->where('ano_letivo_id', $anoAnterior->id)
-                        ->where('status', 'EM_TURMA');
+                        ->elegivelRematricula();
                 });
             } else {
                 $query->whereRaw('1 = 0');
             }
 
-            // 2. Não devem estar totalmente concluídas ou evadidas no ano letivo atual
+            // Incluir também os ciclos concluídos e evadidos para consulta do histórico.
             $query->where(function($q) use ($anoAtual) {
                 $q->whereDoesntHave('matriculas', function($sub) use ($anoAtual) {
                     $sub->where('ano_letivo_id', $anoAtual->id);
@@ -68,7 +67,9 @@ class RematriculaController extends Controller
                         ->whereIn('status', [
                             'PENDENTE_REMATRICULA_MATRICULA',
                             'PENDENTE_REMATRICULA_ANAMNESE',
-                            'REMATRICULADA'
+                            'REMATRICULADA',
+                            'EM_TURMA',
+                            'EVADIDA',
                         ]);
                 });
             });
@@ -168,6 +169,9 @@ class RematriculaController extends Controller
                 return back()->with('error', 'A rematrÃ­cula somente pode ser iniciada para o ano letivo ativo.');
             }
 
+            if (!$anoDestino->data_virada) {
+                return back()->with('error', 'Configure a data de virada antes de iniciar a rematrícula.');
+            }
             // Verifica se a data de virada já foi atingida
             if ($anoDestino->data_virada && now()->lessThan($anoDestino->data_virada)) {
                 return back()->with('error', 'O período de rematrícula para o ano ' . $anoDestino->ano . ' ainda não começou (início em ' . $anoDestino->data_virada->format('d/m/Y') . ').');
@@ -190,7 +194,7 @@ class RematriculaController extends Controller
             $ultimaMatricula = $anoAnterior
                 ? $crianca->matriculas()
                     ->where('ano_letivo_id', $anoAnterior->id)
-                    ->where('status', 'EM_TURMA')
+                    ->elegivelRematricula()
                     ->first()
                 : null;
 
@@ -200,6 +204,11 @@ class RematriculaController extends Controller
 
             // Cria nova matrícula clonando dados básicos do ano anterior
             DB::beginTransaction();
+            Crianca::whereKey($crianca->id)->lockForUpdate()->firstOrFail();
+            if ($crianca->matriculas()->where('ano_letivo_id', $anoDestino->id)->exists()) {
+                DB::rollBack();
+                return back()->with('error', 'Esta criança já possui matrícula iniciada para este ano.');
+            }
 
             Matricula::create([
                 'crianca_id' => $crianca->id,

@@ -26,7 +26,7 @@ class Mensagem extends Model
      */
     public function remetente(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'remetente_id');
+        return $this->belongsTo(User::class, 'remetente_id')->withTrashed();
     }
 
     /**
@@ -34,7 +34,7 @@ class Mensagem extends Model
      */
     public function destinatario(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'destinatario_id');
+        return $this->belongsTo(User::class, 'destinatario_id')->withTrashed();
     }
 
     /**

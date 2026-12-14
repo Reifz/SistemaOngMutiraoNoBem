@@ -5,3 +5,80 @@
 html {
     font-size: 118.75% !important;
 }
+
+@layer components {
+    .filter-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .filter-form > * {
+        min-width: 0;
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .table-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .page-heading,
+    .action-group {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    }
+
+    @media (min-width: 48rem) {
+        .filter-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}
+
+.filter-actions > * {
+    flex: 0 1 auto;
+    max-width: 100%;
+}
+
+/* Let content shrink inside flex/grid containers without clipping the page. */
+.app-content :where(.grid > *, .flex > *) {
+    min-width: 0;
+}
+
+.app-content :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.app-content :where(h1, h2, h3, p, label, button, a),
+nav :where(a, button, .font-medium, .font-bold) {
+    overflow-wrap: anywhere;
+}
+
+.app-content :where(button, a) > svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 40rem) {
+    .app-content :where(.p-10, .p-8, .p-6) {
+        padding: 1rem;
+    }
+
+    .app-content [role="dialog"] .sm\:flex {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+}

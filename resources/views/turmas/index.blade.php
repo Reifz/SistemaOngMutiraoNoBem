@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-xl font-bold text-multirao-roxo uppercase">Gestão de Turmas</h2>
                     </div>
@@ -20,7 +20,7 @@
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     @forelse($turmas as $turma)
                         @php
                             $turnoManha = stripos($turma->turno ?? '', 'manh') !== false;
@@ -28,7 +28,7 @@
                             $turnoBadge = $turnoManha ? 'bg-yellow-200 text-yellow-950 border-yellow-500' : 'bg-blue-200 text-blue-950 border-blue-600';
                         @endphp
                         <div class="border rounded-lg p-6 bg-gray-50 hover:shadow-md transition relative {{ $turma->ativa ? '' : 'opacity-70' }}" style="border-left: 12px solid {{ $turnoBorderColor }};">
-                            <div class="flex justify-between items-start mb-4">
+                            <div class="flex justify-between items-start mb-4 page-heading">
                                 <div>
                                     <h4 class="text-lg font-bold text-multirao-roxo uppercase leading-tight">{{ $turma->nome }}</h4>
                                     <span class="inline-block {{ $turnoBadge }} border text-[10px] font-bold px-2 py-1 rounded mt-1 uppercase">
@@ -52,7 +52,7 @@
                                 </p>
                             </div>
 
-                            <div class="flex gap-2 pt-4 border-t">
+                            <div class="flex gap-2 pt-4 border-t action-group">
                                 <a href="{{ route('turmas.show', $turma->id) }}" class="flex-1 bg-multirao-amarelo text-multirao-roxo text-center font-bold py-2 px-2 rounded hover:bg-opacity-90 transition uppercase text-[10px]">
                                     Detalhes
                                 </a>

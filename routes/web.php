@@ -91,9 +91,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::middleware(['admin'])->group(function () {
+        Route::get('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'index'])->name('importacao.criancas.index');
+        Route::post('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'store'])->name('importacao.criancas.store');
         Route::resource('usuarios', App\Http\Controllers\UserController::class)
             ->parameters(['usuarios' => 'usuario'])
-            ->except(['show', 'destroy']);
+            ->except(['show']);
         Route::post('/usuarios/{usuario}/toggle-status', [App\Http\Controllers\UserController::class, 'toggleStatus'])
             ->name('usuarios.toggle-status');
 

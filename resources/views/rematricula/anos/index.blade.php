@@ -2,7 +2,7 @@
     <div class="max-w-8xl mx-auto sm:px-7 lg:px-9">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6 text-gray-900">
-                <div class="mb-4 flex justify-between items-center border-b pb-2">
+                <div class="mb-4 flex justify-between items-center border-b pb-2 page-heading">
                     <h2 class="font-semibold text-xl text-multirao-roxo leading-tight uppercase">
                         Gestão de Períodos (Anos Letivos)
                     </h2>
@@ -29,9 +29,9 @@
                     </div>
                 @endif
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <!-- Formulário de Criação -->
-                    <div class="md:col-span-1 bg-gray-50 p-6 rounded-lg border border-gray-200 h-fit">
+                    <div class="xl:col-span-1 bg-gray-50 p-6 rounded-lg border border-gray-200 h-fit">
                         <h3 class="text-sm font-bold text-multirao-roxo uppercase mb-4 flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                             Novo Ano Letivo
@@ -54,7 +54,7 @@
                     </div>
 
                     <!-- Listagem -->
-                    <div class="md:col-span-2 bg-white p-6 rounded-lg border border-gray-200">
+                    <div class="xl:col-span-2 bg-white p-6 rounded-lg border border-gray-200">
                         <h3 class="text-sm font-bold text-multirao-roxo uppercase mb-4 flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
                             Períodos Cadastrados
@@ -76,7 +76,7 @@
                                                 {{ $ano->ano }}
                                             </td>
                                             <td class="py-3 px-4 text-left">
-                                                <form action="{{ route('rematricula.ano.update', $ano) }}" method="POST" class="flex items-center gap-2">
+                                                <form action="{{ route('rematricula.ano.update', $ano) }}" method="POST" class="flex items-center gap-2 action-group">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input

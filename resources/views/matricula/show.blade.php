@@ -17,12 +17,12 @@
                     </div>
                 @endif
                 
-                <div class="mb-8 text-center border-b pb-6 flex justify-between items-center">
+                <div class="mb-8 text-center border-b pb-6 flex justify-between items-center page-heading">
                     <div class="text-left">
                         <h2 class="text-2xl font-bold text-multirao-roxo mb-2">Visualização de Matrícula</h2>
                         <p class="text-xs text-gray-400">Protocolo Interno: #{{ str_pad($crianca->id, 6, '0', STR_PAD_LEFT) }}</p>
                     </div>
-                    <div class="flex gap-3">
+                    <div class="flex gap-3 action-group">
                         @if(in_array($crianca->status, ['PENDENTE_MATRICULA', 'PENDENTE_APROVACAO', 'PENDENTE_REMATRICULA_APROVACAO']))
                             @if($podeAprovar)
                                 <form action="{{ route('matricula.aprovar', $crianca->id) }}" method="POST" onsubmit="return confirm('Confirmar aprovação desta matrícula?')">
@@ -87,7 +87,7 @@
                         DADOS DA CRIANÇA/ ADOLESCENTE
                     </h3>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome Completo</label>
                             <p class="p-2 bg-gray-50 rounded border font-bold">{{ $crianca->nome }}</p>
@@ -124,10 +124,10 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Está na Escola?</label>
-                            <p class="p-2 bg-gray-50 rounded border font-bold {{ $crianca->esta_na_escola ? 'text-gray-700' : 'text-gray-700' }}">{{ $crianca->esta_na_escola ? 'SIM' : 'NÃO' }}</p>
+                            <p class="p-2 bg-gray-50 rounded border font-bold {{ $crianca->esta_na_escola ? 'text-gray-700' : 'text-gray-700' }}">{{ $crianca->esta_na_escola === null ? 'Não informado' : ($crianca->esta_na_escola ? 'SIM' : 'NÃO') }}</p>
                         </div>
 
-                        <div class="md:col-span-2">
+                        <div class="md:col-span-full xl:col-span-2">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Escola</label>
                             <p class="p-2 bg-gray-50 rounded border">{{ $crianca->escola ?? '---' }}  - <span style="text-transform: uppercase;">{{ $crianca->tipo_escola }}</span></p>
                         </div>
@@ -161,7 +161,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">PCD?</label>
-                            <p class="p-2 bg-gray-50 rounded border font-bold">{{ $crianca->possui_deficiencia ? 'SIM' : 'NÃO' }}</p>
+                            <p class="p-2 bg-gray-50 rounded border font-bold">{{ $crianca->possui_deficiencia === null ? 'Não informado' : ($crianca->possui_deficiencia ? 'SIM' : 'NÃO') }}</p>
                         </div>
 
                      
@@ -227,7 +227,7 @@
                         MORADIA
                     </h3>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
                         <div class="">
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Endereço</label>
@@ -283,10 +283,10 @@
                         <span class="w-8 h-8 rounded-full bg-multirao-roxo text-white flex items-center justify-center mr-3 text-sm">3</span>
                         TELEFONES e CONTATOS
                     </h3>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                         @foreach($crianca->responsavel->contatos as $contato)
                             <div class="">  @php $urlWhatsapp = \App\Services\WhatsAppService::url($contato->numero, $crianca->status); @endphp
-                                <div class="flex items-center gap-2 block text-xs font-bold text-multirao-roxo uppercase mb-1">
+                                <div class="flex items-center gap-2 block text-xs font-bold text-multirao-roxo uppercase mb-1 action-group">
                                     <label class="">{{ $contato->tipo }}</label>
                                     <a href="{{ $urlWhatsapp }}" target="_blank" class="text-green-600 underline">
                                         <svg class="w-5 h-5 mr-2 text-green-500" viewBox="0 0 24 24" fill="currentColor">
@@ -328,10 +328,10 @@
                                         <td class="p-3 border font-bold">{{ $familiar->nome }}</td>
                                         <td class="p-3 border">{{ $familiar->data_nascimento ? $familiar->data_nascimento->format('d/m/Y') : '---' }}</td>
                                         <td class="p-3 border">{{ $familiar->grau_parentesco }}</td>
-                                        <td class="p-3 border"> Estuda: {{ $familiar->estuda ? 'SIM' : 'NÃO' }}</td>
-                                        <td class="p-3 border">{{ ($familiar->inserido_cca) ? 'SIM' : 'NÃO' }}</td>
+                                        <td class="p-3 border"> Estuda: {{ $familiar->estuda === null ? 'Não informado' : ($familiar->estuda ? 'SIM' : 'NÃO') }}</td>
+                                        <td class="p-3 border">{{ $familiar->inserido_cca === null ? 'Não informado' : ($familiar->inserido_cca ? 'SIM' : 'NÃO') }}</td>
                                         <td class="p-3 border">{{ $familiar->profissao ?? '---' }} </td>
-                                        <td class="p-3 border">  R$ {{ number_format($familiar->renda, 2, ',', '.') }}</td>
+                                        <td class="p-3 border">  R$ {{ $familiar->renda === null ? 'Não informado' : number_format($familiar->renda, 2, ',', '.') }}</td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -350,7 +350,7 @@
                         RESPONSÁVEL PRINCIPAL (Com quem mora)
                     </h3>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-6">
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Nome do Responsável</label>
                             <p class="p-2 bg-white rounded border font-bold text-indigo-700">{{ $crianca->responsavel->nome }}</p>
@@ -378,18 +378,18 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div class="flex items-center space-x-2 p-3 bg-white border rounded">
                             <span class="text-xs font-bold text-gray-700 uppercase">POSSUI CADÚNICO:</span>
-                            <span class="">{{ $crianca->responsavel->tem_cadastro_unico ? 'SIM' : 'NÃO' }}</span>
+                            <span class="">{{ $crianca->responsavel->tem_cadastro_unico === null ? 'Não informado' : ($crianca->responsavel->tem_cadastro_unico ? 'SIM' : 'NÃO') }}</span>
                         </div>
                         <div class="flex items-center space-x-2 p-3 bg-white border rounded">
                             <span class="text-xs font-bold text-gray-700 uppercase">RECEBE AUXÍLIO/BOLSA:</span>
-                            <span class="">{{ $crianca->responsavel->recebe_transferencia_renda ? 'SIM' : 'NÃO' }}</span>
+                            <span class="">{{ $crianca->responsavel->recebe_transferencia_renda === null ? 'Não informado' : ($crianca->responsavel->recebe_transferencia_renda ? 'SIM' : 'NÃO') }}</span>
                         </div>
                         <div class="flex items-center space-x-2 p-3 bg-white border rounded">
                             <span class="text-xs font-bold text-gray-700 uppercase">RECEBE BPC:</span>
-                            <span class="">{{ $crianca->responsavel->recebe_bpc ? 'SIM' : 'NÃO' }}</span>
+                            <span class="">{{ $crianca->responsavel->recebe_bpc === null ? 'Não informado' : ($crianca->responsavel->recebe_bpc ? 'SIM' : 'NÃO') }}</span>
                         </div>
                     </div>
                 </div>
@@ -401,11 +401,11 @@
                         Documentos e Anexos
                     </h3>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                         <div class="p-6 border-2 rounded-lg {{ $crianca->responsavel->anexo_rg ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">RG ou CNH do Responsável</label>
                             @if($crianca->responsavel->anexo_rg)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -420,7 +420,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_certidao ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Certidão de Nascimento da Criança</label>
                             @if($crianca->anexo_certidao)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -435,7 +435,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_excel_matricula ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Ficha de Inscrição (Excel)</label>
                             @if($crianca->anexo_excel_matricula)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -452,7 +452,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_rg ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">RG da Criança</label>
                             @if($crianca->anexo_rg)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -467,7 +467,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_cpf ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">CPF da Criança</label>
                             @if($crianca->anexo_cpf)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -482,7 +482,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_comprovante_residencia ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Comprovante de Residência</label>
                             @if($crianca->anexo_comprovante_residencia)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -497,7 +497,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_comprovante_escolaridade ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Comprovante de Escolaridade</label>
                             @if($crianca->anexo_comprovante_escolaridade)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -512,7 +512,7 @@
                         <div class="p-6 border-2 rounded-lg {{ $crianca->anexo_comprovante_renda ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50' }}">
                             <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Comprovante de Renda</label>
                             @if($crianca->anexo_comprovante_renda)
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between page-heading">
                                     <span class="text-xs text-green-700 font-bold flex items-center">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                                         Arquivo Carregado
@@ -536,7 +536,7 @@
                                     {{ $log->data_hora->format('d/m/Y H:i') }} por {{ $log->usuario->name ?? 'Sistema' }}
                                 </p>
                                 <p class="text font-bold text-multirao-roxo">{{ $log->acao }}</p>
-                                <p class="text text-gray-600 italic">"{{ $log->detalhes }}"</p>
+                                <x-detalhes-log :log="$log" />
                             </div>
                         @endforeach
                     </div>
@@ -544,7 +544,7 @@
 
                 <!-- Conversas Internas -->
                 <div class="mt-8 bg-indigo-50 p-6 rounded-lg border border-indigo-100">
-                    <div class="flex justify-between items-center mb-4 border-b border-indigo-200 pb-2">
+                    <div class="flex justify-between items-center mb-4 border-b border-indigo-200 pb-2 page-heading">
                         <h3 class="text-xs font-bold text-multirao-roxo uppercase">Conversas sobre esta criança</h3>
                         <a href="{{ route('mensagens.create', ['crianca_id' => $crianca->id]) }}" class="text-[10px] font-bold bg-multirao-roxo text-white px-3 py-1 rounded uppercase hover:bg-opacity-90">Nova Mensagem</a>
                     </div>
@@ -552,7 +552,7 @@
                     <div class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
                         @forelse($mensagens as $msg)
                             <div class="bg-white p-3 rounded shadow-sm border border-indigo-50">
-                                <div class="flex justify-between items-start mb-2">
+                                <div class="flex justify-between items-start mb-2 page-heading">
                                     <div class="text-[10px] uppercase font-bold text-multirao-roxo">
                                         De: {{ $msg->remetente->name }} | Para: {{ $msg->destinatario->name }}
                                     </div>
@@ -621,7 +621,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse flex-wrap gap-3">
                         <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-bold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-xs uppercase">
                             Confirmar Evasão
                         </button>

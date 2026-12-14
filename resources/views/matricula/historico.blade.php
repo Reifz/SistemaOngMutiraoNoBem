@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-2xl font-bold text-multirao-roxo uppercase">Histórico Prontuário</h2>
                         <p class="text-gray-500 text-sm italic uppercase font-bold tracking-widest">Linha do tempo e registros de <b>{{ $crianca->nome }}</b></p>
@@ -14,7 +14,7 @@
                 </div>
 
                 <!-- Botões de Atalho para as Etapas -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-10">
+                <div class="grid gap-4 mb-10 form-grid">
                     <a href="{{ route('triagem.onlyRead', $crianca->id) }}" class="flex items-center justify-center p-4 bg-gray-50 border-2 border-dashed border-multirao-roxo/20 rounded-xl hover:bg-multirao-roxo hover:text-white transition group">
                         <div class="text-center">
                             <p class="text-[10px] font-black uppercase tracking-widest opacity-60 group-hover:text-white">Pré-Inscrição</p>
@@ -47,7 +47,7 @@
                 </div>
 
                 <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-8">
-                    <form action="{{ route('matricula.historico', $crianca->id) }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <form action="{{ route('matricula.historico', $crianca->id) }}" method="GET" class="grid gap-4 items-end form-grid">
                         <div>
                             <label for="data_inicio" class="block text-xs font-bold text-multirao-roxo uppercase tracking-wider mb-1">Início</label>
                             <input type="date" name="data_inicio" id="data_inicio" value="{{ $data_inicio }}" class="w-full rounded-md border-gray-300 shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
@@ -74,7 +74,7 @@
                             <div class="relative pl-12">
                                 <div class="absolute left-2.5 top-1.5 w-3.5 h-3.5 rounded-full bg-multirao-roxo border-4 border-white shadow-sm"></div>
                                 <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition">
-                                    <div class="flex justify-between items-start mb-2">
+                                    <div class="flex justify-between items-start mb-2 page-heading">
                                         <span class="text-[10px] font-black text-multirao-roxo uppercase tracking-widest bg-multirao-roxo/5 px-2 py-1 rounded">
                                             {{ $log->data_hora->format('d/m/Y H:i') }}
                                         </span>
@@ -83,7 +83,7 @@
                                         </span>
                                     </div>
                                     <h4 class="text-md font-black text-gray-800 uppercase mb-2">{{ $log->acao }}</h4>
-                                    <p class="text-sm text-gray-600 italic">"{{ $log->detalhes }}"</p>
+                                    <x-detalhes-log :log="$log" />
                                 </div>
                             </div>
                         @empty

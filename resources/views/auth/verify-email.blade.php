@@ -9,7 +9,7 @@
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="mt-4 flex items-center justify-between page-heading">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
 

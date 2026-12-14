@@ -9,7 +9,7 @@
                             Aniversariantes de Hoje
                         </h3>
                         @forelse($aniversariantes as $niver)
-                            <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0">
+                            <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0 page-heading">
                                 <span class="text-sm font-bold text-gray-700">{{ $niver->nome }}</span>
                                 <span class="text-[10px] bg-multirao-amarelo text-multirao-roxo font-black px-2 py-1 rounded-full uppercase">{{ $niver->data_nascimento->age }} Anos</span>
                             </div>
@@ -26,7 +26,7 @@
                             Alertas de Triagem (> 5 dias)
                         </h3>
                         @forelse($alertasTriagem as $alerta)
-                            <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0">
+                            <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded border-b last:border-0 page-heading">
                                 <div class="flex flex-col">
                                     <span class="text-sm font-bold text-gray-700">{{ $alerta->nome }}</span>
                                     <span class="text-[9px] text-red-400 font-bold uppercase">Parado há {{ (int)$alerta->created_at->diffInDays() }} dias</span>
@@ -44,11 +44,11 @@
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
                 <div class="p-10 text-center">
-                    <img src="{{ asset('logo.png') }}" alt="Logo Multirão Bem" class="h-10 mx-auto mb-6 p-2">
+                    <img src="{{ asset('logo.png') }}" alt="Logo Mutirão Bem" class="h-10 mx-auto mb-6 p-2">
                     
                     <h1 class="text-3xl font-extrabold text-multirao-roxo mb-4">Bem-vindo ao Sistema Interno</h1>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+                    <div class="grid gap-6 mt-10 form-grid">
                         <div class="p-6 rounded-xl border border-indigo-100 shadow-sm">
                             <h3 class="font-bold text-multirao-roxo mb-2">1. Triagem</h3>
                             <p class="text-xs text-gray-500">Avalie as novas pré-inscrições recebidas pelo formulário público.</p>

@@ -16,11 +16,11 @@
                     </div>
                 @endif
 
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <div class="flex justify-between items-center mb-6 border-b pb-4 page-heading">
                     <h2 class="text-2xl font-bold text-multirao-roxo uppercase">
                         Detalhes da Pré-Inscrição
                     </h2>
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 action-group">
                         @if(!in_array($crianca->status, ['EVADIDA', 'DESISTENTE']))
                             <button type="button" onclick="openDesistenciaModal({{ $crianca->id }})" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded text-xs transition duration-300 shadow-sm uppercase">
                                 Registrar Desist&ecirc;ncia
@@ -63,7 +63,7 @@
                             @php $urlWhatsapp = \App\Services\WhatsAppService::url($crianca->responsavel->telefone, $crianca->status); @endphp
 
                             <p class="text-sm"><span class="font-bold text-gray-700 uppercase text-xs block">Telefone:</span> 
-                                <div class="flex items-center gap-2 text-sm">
+                                <div class="flex items-center gap-2 text-sm action-group">
                                     {{ $crianca->responsavel->telefone }} 
                                     <a href="{{ $urlWhatsapp }}" target="_blank" class="text-green-600 underline">
                                         <svg class="w-5 h-5 mr-2 text-green-500" viewBox="0 0 24 24" fill="currentColor">
@@ -76,7 +76,7 @@
                             @php $urlWhatsappSecundario = \App\Services\WhatsAppService::url($crianca->responsavel->telefone_secundario, $crianca->status); @endphp
 
                             <p class="text-sm"><span class="font-bold text-gray-700 uppercase text-xs block">Telefone Secundário:</span> 
-                                <div class="flex items-center gap-2 text-sm">
+                                <div class="flex items-center gap-2 text-sm action-group">
                                     {{ $crianca->responsavel->telefone_secundario ?? 'Não informado' }}
                                     @if($urlWhatsappSecundario)
                                     <a href="{{ $urlWhatsappSecundario }}" target="_blank" class="text-green-600 underline">
@@ -104,13 +104,13 @@
                         <div class="space-y-3">
                             @foreach($crianca->logsAuditoria as $log)
                                 <div class="bg-blue-50 p-3 rounded border-l-4 border-blue-400">
-                                    <div class="flex justify-between items-start mb-1">
+                                    <div class="flex justify-between items-start mb-1 page-heading">
                                         <span class="text-xs font-bold text-blue-800 uppercase">{{ $log->acao }}</span>
                                         <span class="text-xs text-gray-500">
                                             {{ $log->data_hora->format('d/m/Y H:i') }} por <span class="font-bold text-sm">{{ $log->usuario->name ?? 'Sistema' }}</span>
                                         </span>
                                     </div>
-                                    <p class="text-sm text-gray-700 italic">"{{ $log->detalhes }}"</p>
+                                    <x-detalhes-log :log="$log" />
                                 </div>
                             @endforeach
                         </div>
@@ -128,7 +128,7 @@
                             <textarea name="detalhes" id="detalhes" rows="3" class="w-full rounded-md border-gray-300 shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" placeholder="Descreva aqui o motivo da aprovação ou rejeição..."></textarea>
                         </div>
                     </div>
-                    <div class="flex gap-4 mt-4">
+                    <div class="flex gap-4 mt-4 action-group">
                         <button type="submit" name="status" value="PENDENTE_MATRICULA" onclick="return confirm('Confirmar aprovação desta triagem? A criança será movida para a fase de Matrícula.')" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow-md transition duration-300 uppercase tracking-wider">
                             Aprovar para Inscrição
                         </button>

@@ -3,11 +3,11 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t-8 border-multirao-roxo">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-2xl font-bold text-multirao-roxo uppercase">Relatório de Evasão</h2>
                     </div>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-4 action-group">
                         <div class="text-right">
                             <p class="text-xs font-bold text-gray-400 uppercase">Período Selecionado</p>
                             <p class="text-sm font-bold text-gray-600">{{ $dataInicio->format('d/m/Y') }} até {{ $dataFim->format('d/m/Y') }}</p>
@@ -21,7 +21,7 @@
 
                 <!-- Filtros -->
                 <div class="bg-gray-50 p-6 rounded-lg border mb-8">
-                    <form action="{{ route('relatorios.evasao') }}" method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                    <form action="{{ route('relatorios.evasao') }}" method="GET" class="filter-form">
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Data Início</label>
                             <input type="date" name="data_inicio" value="{{ $dataInicio->format('Y-m-d') }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
@@ -49,7 +49,7 @@
                                 <option value="Tarde" {{ $periodo == 'Tarde' ? 'selected' : '' }}>Tarde</option>
                             </select>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="filter-actions">
                             <button type="submit" class="flex-1 bg-multirao-roxo text-white font-bold py-2 px-4 rounded shadow hover:bg-opacity-90 transition uppercase text-xs">
                                 Filtrar
                             </button>
@@ -61,7 +61,7 @@
                 </div>
 
                 <!-- Estatísticas (Cards) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
+                <div class="grid gap-4 mb-12 form-grid">
                     <div class="bg-white p-4 rounded-xl border shadow-sm">
                         <p class="text-[10px] font-bold text-gray-400 uppercase mb-1 tracking-tighter">Total Matriculados</p>
                         <p class="text-2xl font-black text-multirao-roxo">{{ $totalMatriculados }}</p>

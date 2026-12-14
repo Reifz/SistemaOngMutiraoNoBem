@@ -457,12 +457,28 @@ class MatriculaController extends Controller
         return view('matricula.edit', compact('crianca'));
     }
 
+    private function nullableBoolean(mixed $value): ?bool
+    {
+        return $value === null || $value === '' ? null : (bool) $value;
+    }
+
     /**
      * Atualiza os dados da matrícula (Ponto 3).
      */
     public function update(Request $request, $id)
     {
         $this->validateAttachments($request);
+        $request->validate([
+            'crianca_esta_na_escola' => 'nullable|boolean',
+            'crianca_possui_deficiencia' => 'nullable|boolean',
+            'mae_desempregada' => 'nullable|boolean',
+            'pai_desempregado' => 'nullable|boolean',
+            'responsavel_tem_cadastro_unico' => 'nullable|boolean',
+            'responsavel_recebe_transferencia_renda' => 'nullable|boolean',
+            'responsavel_recebe_bpc' => 'nullable|boolean',
+            'familiares.*.estuda' => 'nullable|boolean',
+            'familiares.*.inserido_cca' => 'nullable|boolean',
+        ]);
         DB::beginTransaction();
         try {
             $crianca = Crianca::with(['responsavel', 'responsaveis', 'moradia', 'familiares'])->findOrFail($id);
@@ -516,7 +532,7 @@ class MatriculaController extends Controller
                         'idade' => $request->mae_idade,
                         'data_nascimento' => $request->mae_data_nascimento,
                         'profissao' => $request->mae_profissao,
-                        'desempregado' => $request->mae_desempregada == '1',
+                        'desempregado' => $this->nullableBoolean($request->mae_desempregada),
                     ]
                 );
                 CriancaResponsavel::updateOrCreate(
@@ -534,7 +550,7 @@ class MatriculaController extends Controller
                         'idade' => $request->pai_idade,
                         'data_nascimento' => $request->pai_data_nascimento,
                         'profissao' => $request->pai_profissao,
-                        'desempregado' => $request->pai_desempregado == '1',
+                        'desempregado' => $this->nullableBoolean($request->pai_desempregado),
                     ]
                 );
                 CriancaResponsavel::updateOrCreate(
@@ -553,13 +569,14 @@ class MatriculaController extends Controller
                 'grau_instrucao' => $request->responsavel_grau_instrucao,
                 'cpf' => $request->responsavel_cpf,
                 'rg' => $request->responsavel_rg,
-                'tem_cadastro_unico' => $request->has('responsavel_tem_cadastro_unico'),
-                'recebe_transferencia_renda' => $request->has('responsavel_recebe_transferencia_renda'),
-                'recebe_bpc' => $request->has('responsavel_recebe_bpc'),
+                'tem_cadastro_unico' => $this->nullableBoolean($request->responsavel_tem_cadastro_unico),
+                'recebe_transferencia_renda' => $this->nullableBoolean($request->responsavel_recebe_transferencia_renda),
+                'recebe_bpc' => $this->nullableBoolean($request->responsavel_recebe_bpc),
             ]);
 
             if ($request->hasAny(['contato_celular', 'contato_residencia', 'contato_trabalho'])) {
-                $responsavelPrincipal->contatos()->delete(); // Limpa e insere novos apenas se vierem dados
+                $contatosAnteriores = $responsavelPrincipal->contatos()->get();
+                $responsavelPrincipal->contatos()->delete();
                 $tiposContatos = [
                     'contato_celular' => 'CELULAR',
                     'contato_residencia' => 'RESIDENCIA',
@@ -575,7 +592,9 @@ class MatriculaController extends Controller
                             'responsavel_id' => $responsavelPrincipal->id,
                             'tipo' => $tipo,
                             'numero' => $request->$input,
-                            'pessoa_contato' => ($input == 'contato_recado' || $input == 'contato_pessoa_nome') ? $request->contato_pessoa_nome : null
+                            'pessoa_contato' => $input === 'contato_recado'
+                                ? $request->contato_pessoa_nome
+                                : $contatosAnteriores->first(fn ($contato) => $contato->tipo === $tipo && $contato->numero === $request->$input)?->pessoa_contato
                         ]);
                     }
                 }
@@ -608,10 +627,10 @@ class MatriculaController extends Controller
                             'data_nascimento' => $fData['data_nascimento'],
                             'grau_parentesco' => $fData['parentesco'],
                             'grau_instrucao' => $fData['grau_instrucao'],
-                            'estuda' => ($fData['estuda'] ?? '0') == '1',
-                            'inserido_cca' => ($fData['inserido_cca'] ?? '0') == '1',
+                            'estuda' => $this->nullableBoolean($fData['estuda'] ?? null),
+                            'inserido_cca' => $this->nullableBoolean($fData['inserido_cca'] ?? null),
                             'profissao' => $fData['profissao'],
-                            'renda' => $fData['renda'] ?? 0,
+                            'renda' => $fData['renda'] ?? null,
                             'fatores_risco' => $fData['fatores_risco'],
                         ]);
                     }
@@ -624,10 +643,10 @@ class MatriculaController extends Controller
                     'data_nascimento' => $request->familiar_data_nascimento,
                     'grau_parentesco' => $request->familiar_parentesco,
                     'grau_instrucao' => $request->familiar_grau_instrucao,
-                    'estuda' => $request->familiar_estuda == '1',
-                    'inserido_cca' => $request->familiar_inserido_cca == '1',
+                    'estuda' => $this->nullableBoolean($request->familiar_estuda),
+                    'inserido_cca' => $this->nullableBoolean($request->familiar_inserido_cca),
                     'profissao' => $request->familiar_profissao,
-                    'renda' => $request->familiar_renda ?? 0,
+                    'renda' => $request->familiar_renda ?? null,
                     'fatores_risco' => $request->familiar_fatores_risco,
                 ]);
             }

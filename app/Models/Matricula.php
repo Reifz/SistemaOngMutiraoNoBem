@@ -13,6 +13,7 @@ class Matricula extends Model
 
     protected $fillable = [
         'crianca_id',
+        'origem',
         'ano_letivo_id',
         'turma_id',
         'escola',
@@ -34,6 +35,14 @@ class Matricula extends Model
         'data_evasao' => 'date',
         'data_desligamento' => 'date',
     ];
+
+    public function scopeElegivelRematricula($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('status', 'EM_TURMA')
+                ->orWhere(fn ($importada) => $importada->where('origem', 'IMPORTACAO_EXCEL')->where('status', 'ANAMNESE_CONCLUIDA'));
+        });
+    }
 
     public function crianca()
     {

@@ -3,7 +3,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8 text-gray-900">
                 
-                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b page-heading">
                     <div>
                         <h2 class="text-xl font-bold text-multirao-roxo uppercase">Pesquisar Crianças</h2>
                         <p class="text-gray-500 text-sm italic uppercase font-bold tracking-widest"></p>
@@ -12,14 +12,14 @@
 
                 <!-- Filtros -->
                 <div class="bg-indigo-50 p-6 rounded-lg border-2 border-indigo-100 mb-8">
-                    <form action="{{ route('pesquisa.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                    <form action="{{ route('pesquisa.index') }}" method="GET" class="filter-form">
                         <div>
-                            <label class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Filtrar por Nome</label>
-                            <input type="text" name="nome" value="{{ $nome }}" placeholder="Ex: João Silva..." class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
+                            <label for="nome" class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Filtrar por Nome</label>
+                            <input id="nome" type="text" name="nome" value="{{ $nome }}" placeholder="Ex: João Silva..." class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Filtrar por Turma</label>
-                            <select name="turma_id" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
+                            <label for="turma_id" class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Filtrar por Turma</label>
+                            <select id="turma_id" name="turma_id" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo text-sm">
                                 <option value="">Todas as Turmas</option>
                                 @foreach($turmas as $turma)
                                     <option value="{{ $turma->id }}" {{ $turma_id == $turma->id ? 'selected' : '' }}>
@@ -28,7 +28,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="filter-actions">
                             <button type="submit" class="flex-1 bg-multirao-roxo text-white font-bold py-2 px-4 rounded shadow hover:bg-opacity-90 transition uppercase text-xs flex items-center justify-center">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                 Buscar
@@ -45,7 +45,7 @@
                 </div>
 
                 <!-- Resultados -->
-                <div class="bg-white border rounded-lg overflow-hidden">
+                <div class="table-scroll bg-white border rounded-lg" role="region" aria-label="Resultados da pesquisa de crianças" tabindex="0">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
@@ -118,7 +118,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-12 text-center text-gray-400 italic">
+                                    <td colspan="6" class="px-6 py-12 text-center text-gray-400 italic">
                                         Nenhuma criança encontrada com os filtros informados.
                                     </td>
                                 </tr>

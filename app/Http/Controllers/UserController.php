@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\LogAuditoria;
+use App\Services\UserDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -13,10 +14,39 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::orderBy('name')->paginate(15);
-        return view('usuarios.index', compact('users'));
+        ['nome' => $nome, 'status' => $status] = $this->filters($request);
+        $users = User::query()
+            ->when($nome !== '', fn ($query) => $query->where('name', 'like', "%{$nome}%"))
+            ->when($status !== 'todos', fn ($query) => $query->where('ativo', $status === 'ativos'))
+            ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
+
+        return view('usuarios.index', compact('users', 'nome', 'status'));
+    }
+
+    private function filters(Request $request): array
+    {
+        $validated = $request->validate([
+            'nome' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'in:ativos,inativos,todos'],
+        ]);
+
+        return ['nome' => trim($validated['nome'] ?? ''), 'status' => $validated['status'] ?? 'ativos'];
+    }
+
+    public function destroy(Request $request, User $usuario, UserDeletionService $deletion)
+    {
+        $filters = $this->filters($request);
+        if ($usuario->is($request->user())) {
+            return redirect()->route('usuarios.index', $filters)
+                ->with('error', 'Você não pode excluir seu próprio usuário nesta tela.');
+        }
+
+        $deletion->delete($usuario, $request->user());
+
+        return redirect()->route('usuarios.index', $filters)
+            ->with('success', 'Usuário excluído. Suas mensagens e registros anteriores foram mantidos.');
     }
 
     /**
