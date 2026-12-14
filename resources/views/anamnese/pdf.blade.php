@@ -88,6 +88,7 @@
                 <td>
                     <span class="label">Responsável pela rotina:</span>
                     <span class="value">{{ $dados['responsavel_rotina'] ?? 'N/A' }}</span>
+                    @if(!empty($dados['responsavel_rotina_outros']))<p>Outros: {{ $dados['responsavel_rotina_outros'] }}</p>@endif
                 </td>
                 <td>
                     <span class="label">Motivo:</span>
@@ -102,6 +103,7 @@
                 <td>
                     <span class="label">Situação dos pais:</span>
                     <span class="value">{{ $dados['situacao_pais'] ?? 'N/A' }}</span>
+                    @if(!empty($dados['situacao_pais_outros']))<p>Outra situação: {{ $dados['situacao_pais_outros'] }}</p>@endif
                 </td>
             </tr>
             <tr>

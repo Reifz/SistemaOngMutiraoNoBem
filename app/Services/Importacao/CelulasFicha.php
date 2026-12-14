@@ -72,7 +72,9 @@ class CelulasFicha
         }
         $colon = mb_strpos($text, ':');
 
-        return NormalizadorFicha::valorInformado(trim($colon === false ? $text : mb_substr($text, $colon + 1))) ?: null;
+        $value = NormalizadorFicha::valorInformado(trim($colon === false ? $text : mb_substr($text, $colon + 1)));
+
+        return $value === '' ? null : $value;
     }
 
     /** Marked options can be inline (X) or an X before a label in the next cell. */

@@ -101,6 +101,10 @@ class AnamneseController extends Controller
         }
         
         // Coleta todos os campos exceto o token CSRF
+        $request->validate([
+            'responsavel_rotina_outros' => 'nullable|string|max:1000',
+            'situacao_pais_outros' => 'nullable|string|max:1000',
+        ]);
         $dados = $request->except(['_token']);
         // Keep the text format used by existing records, details and PDFs.
         if (is_array($dados['responsavel_rotina'] ?? null)) {

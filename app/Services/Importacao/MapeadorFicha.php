@@ -7,6 +7,35 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class MapeadorFicha
 {
+    private bool $revisao = false;
+    private array $issues = [];
+    private array $originals = [];
+    private string $campo = '';
+
+    private function duvida(string $origem, mixed $original, mixed $sugestao, string $motivo, string $tipo = 'string', array $opcoes = []): mixed
+    {
+        if (! $this->revisao) {
+            throw ValidationException::withMessages(['arquivo' => $origem.': '.$motivo]);
+        }
+        $this->issues[] = ['campo' => $this->campo, 'origem' => $origem, 'original' => $original,
+            'sugestao' => $sugestao, 'motivo' => $motivo, 'tipo' => $tipo, 'opcoes' => $opcoes,
+            'obrigatorio' => in_array($this->campo, ['child.nome', 'child.data_nascimento', 'guardian.nome'])];
+
+        return null;
+    }
+
+    private function dataRevisavel(mixed $value, int $calendar, string $origin): ?string
+    {
+        try {
+            return NormalizadorFicha::data($value, $calendar);
+        } catch (\InvalidArgumentException $e) {
+            $suggestion = match (trim((string) $value)) {
+                'O9/02/2024' => '2024-02-09', '02/09²2009' => '2009-09-02',
+                default => null,
+            };
+            return $this->duvida($origin, $value, $suggestion, $e->getMessage(), 'date');
+        }
+    }
     public const ABA_MATRICULA = '1.Matrícula';
 
     public const ABA_ANAMNESE = '2.Anamnese';
@@ -65,8 +94,10 @@ class MapeadorFicha
         'desagrada_na_crianca' => ['C124', 'W124:BH126', null],
     ];
 
-    public function mapear(Spreadsheet $book): array
+    public function mapear(Spreadsheet $book, bool $revisao = false): array
     {
+        $this->revisao = $revisao;
+        $this->issues = $this->originals = [];
         foreach ([self::ABA_MATRICULA, self::ABA_ANAMNESE, '3.Acompanhamento'] as $title) {
             if (! $book->getSheetByName($title)) {
                 throw ValidationException::withMessages(['arquivo' => "Modelo incompatível: aba {$title} ausente."]);
@@ -74,28 +105,38 @@ class MapeadorFicha
         }
         $m = new CelulasFicha($book->getSheetByName(self::ABA_MATRICULA));
         $a = new CelulasFicha($book->getSheetByName(self::ABA_ANAMNESE));
+        // Preserve source values before safe normalization, including explanatory phrases.
+        foreach ([$m, $a] as $sheet) {
+            foreach ($sheet->sheet->getCellCollection()->getCoordinates() as $address) {
+                $raw = $sheet->valor($address, false);
+                if ($raw !== null && $raw !== '') {
+                    $origin = $sheet->origem($address);
+                    $this->originals[$origin] = ['origem' => $origin, 'original' => $raw];
+                }
+            }
+        }
         foreach ([[$m, 'B4', 'Nome da Cça/Adol'], [$m, 'F5', 'Data de Nascimento'], [$m, 'B39', 'Nome do Responsável'], [$m, 'C22', 'Nome'], [$a, 'B2', 'Anamnese'], [$a, 'B85', 'HISTÓRICO CLÍNICO'], [$a, 'C47', 'Entrou com que idade']] as [$sheet, $cell, $label]) {
             if (! str_contains(NormalizadorFicha::nome((string) $sheet->valor($cell)), NormalizadorFicha::nome($label))) {
                 throw ValidationException::withMessages(['arquivo' => $sheet->origem($cell).": rótulo esperado não encontrado ({$label})."]);
             }
         }
         $warnings = [];
-        $map = function (array $fields) use ($m, $book, &$warnings) {
+        $map = function (array $fields, string $group) use ($m, $book, &$warnings) {
             $result = [];
             foreach ($fields as $key => $range) {
                 $value = $m->resposta($range);
                 $origin = $m->origem($range);
+                $this->campo = $group.'.'.$key;
+                $this->originals[$this->campo] = ['origem' => $origin, 'original' => implode(' ', $m->partes($range, false))];
                 if (str_starts_with($key, 'data_')) {
-                    try {
-                        $value = NormalizadorFicha::data($value, $book->getExcelCalendar());
-                    } catch (\InvalidArgumentException $e) {
-                        throw ValidationException::withMessages(['arquivo' => $origin.': '.$e->getMessage()]);
-                    }
+                    $value = $this->dataRevisavel($value, $book->getExcelCalendar(), $origin);
                 } elseif (in_array($key, ['cpf', 'cep'])) {
                     $value = NormalizadorFicha::documento($value, $key === 'cpf' ? 11 : 8);
                 } elseif (str_starts_with($key, 'numero_')) {
-                    if ($value !== null && ! ctype_digit($value)) {
-                        throw ValidationException::withMessages(['arquivo' => $origin.': informe um número inteiro.']);
+                    try {
+                        $value = NormalizadorFicha::inteiro($value);
+                    } catch (\InvalidArgumentException $e) {
+                        $value = $this->duvida($origin, $value, null, $e->getMessage(), 'integer');
                     }
                 }
                 if ($value === null) {
@@ -106,29 +147,50 @@ class MapeadorFicha
 
             return $result;
         };
-        $child = $map(self::CRIANCA);
+        $child = $map(self::CRIANCA, 'child');
+        $this->campo = 'child.sexo';
         $child['sexo'] = $this->opcao($m, 'S4:V4', ['Feminino' => 'F', 'Masculino' => 'M']);
+        $this->campo = 'child.esta_na_escola';
         $child['esta_na_escola'] = $this->booleano($m, 'B7:E7');
+        $this->campo = 'child.possui_deficiencia';
         $child['possui_deficiencia'] = $this->booleano($m, 'K9:N9');
+        $this->campo = 'child.tipo_escola';
         $child['tipo_escola'] = $this->opcao($m, 'S7:V7', ['Estadual' => 'Estadual', 'Municipal' => 'Municipal']);
+        $this->campo = 'child.periodo_escolar';
         $child['periodo_escolar'] = $this->opcao($m, 'G8:J8', ['Manha' => 'Manhã', 'Tarde' => 'Tarde']);
+        $this->campo = 'child.motivo_desligamento';
         $child['motivo_desligamento'] = $this->opcao($m, 'N6:V6', ['Abandono' => 'Abandono', 'Óbito' => 'Óbito', 'Mudança de endereço' => 'Mudança de endereço', 'Limite de Idade' => 'Limite de Idade']);
-        $child['idade'] = $this->idade($m->resposta('P4:R4'));
-        $guardian = $map(self::RESPONSAVEL);
+        $this->campo = 'child.idade';
+        $child['idade'] = $this->idade($m->resposta('P4:R4'), $m->origem('P4:R4'));
+        $guardian = $map(self::RESPONSAVEL, 'guardian');
         $guardian['parentesco'] = $this->parentesco($guardian['parentesco']);
-        $guardian['idade'] = $this->idade($m->resposta('U40:V40'));
+        $this->campo = 'guardian.idade';
+        $guardian['idade'] = $this->idade($m->resposta('U40:V40'), $m->origem('U40:V40'));
+        $this->campo = 'guardian.estado_civil';
         $guardian['estado_civil'] = $this->opcao($m, 'B40:N40', array_combine(['Solteiro', 'Casado', 'Separado', 'Divorciado', 'Viúvo', 'União Estável'], ['Solteiro', 'Casado', 'Separado', 'Divorciado', 'Viúvo', 'União Estável']));
         $education = $m->texto('B41:V41') ?? '';
-        preg_match('/(Analfabeto|Ensino Fundamental|Ensino Médio|Ensino Superior)\s*:?\s*\(\s*x\s*\)\s*(Completo|Incompleto)?/iu', $education, $edu);
-        $guardian['grau_instrucao'] = isset($edu[1]) ? trim($edu[1].' '.($edu[2] ?? '')) : null;
-        $guardian['tem_cadastro_unico'] = $this->booleano($m, 'B42:K42');
-        $guardian['recebe_bpc'] = $this->booleano($m, 'B44:V44');
-        $guardian['recebe_transferencia_renda'] = $this->booleano($m, 'B43:V43');
-        if ($guardian['recebe_transferencia_renda'] === null && $m->opcoes('B43:V43')) {
-            $guardian['recebe_transferencia_renda'] = true;
+        $educationOptions = [];
+        preg_match_all('/(Analfabeto|Ensino Fundamental|Ensino Médio|Ensino Superior)\s*:?\s*(.*?)(?=Analfabeto|Ensino Fundamental|Ensino Médio|Ensino Superior|$)/iu', $education, $levels, PREG_SET_ORDER);
+        foreach ($levels as $level) {
+            preg_match_all('/\(\s*x\s*\)\s*(Completo|Incompleto)?/iu', $level[2], $marks, PREG_SET_ORDER);
+            foreach ($marks as $mark) {
+                $educationOptions[] = trim($level[1].' '.($mark[1] ?? ''));
+            }
         }
-        $housing = $map(self::MORADIA);
+        $this->campo = 'guardian.grau_instrucao';
+        $guardian['grau_instrucao'] = count($educationOptions) > 1
+            ? $this->duvida($m->origem('B41:V41'), $education, null, 'Mais de uma escolaridade marcada.', 'choice', $educationOptions)
+            : ($educationOptions[0] ?? null);
+        $this->campo = 'guardian.tem_cadastro_unico';
+        $guardian['tem_cadastro_unico'] = $this->booleano($m, 'B42:K42');
+        $this->campo = 'guardian.recebe_bpc';
+        $guardian['recebe_bpc'] = $this->booleano($m, 'B44:V44');
+        $this->campo = 'guardian.recebe_transferencia_renda';
+        $guardian['recebe_transferencia_renda'] = $this->booleano($m, 'B43:V43');
+        $housing = $map(self::MORADIA, 'housing');
+        $this->campo = 'housing.situacao_habitacional';
         $housing['situacao_habitacional'] = $this->opcao($m, 'B15:K15', array_combine(['Cortiço', 'Comunidade', 'Loteamento', 'Outro'], ['Cortiço', 'Comunidade', 'Loteamento', 'Outro']));
+        $this->campo = 'housing.condicao_moradia';
         $housing['condicao_moradia'] = $this->opcao($m, 'B16:V16', array_combine(['Própria', 'Alugada', 'Cedida'], ['Própria', 'Alugada', 'Cedida']));
         $contacts = [];
         foreach (['Celular' => 'B18:F18', 'Residência' => 'G18:J18', 'Trabalho' => 'K18:N18', 'Outro 1' => 'O18:R18', 'Outro 2' => 'S18:V18', 'Recado' => 'B19:F19'] as $type => $range) {
@@ -166,25 +228,27 @@ class MapeadorFicha
             if (! $name) {
                 continue;
             }
-            try {
-                $birth = NormalizadorFicha::data($m->valor('J'.$row), $book->getExcelCalendar());
-            } catch (\InvalidArgumentException $e) {
-                throw ValidationException::withMessages(['arquivo' => $m->origem('J'.$row).': '.$e->getMessage()]);
-            }
+            $index = count($family);
+            $this->campo = "family.{$index}.data_nascimento";
+            $birth = $this->dataRevisavel($m->valor('J'.$row), $book->getExcelCalendar(), $m->origem('J'.$row));
             $income = $m->valor('S'.$row);
             if ($income !== null && $income !== '') {
-                $income = str_replace(['R$', ' '], '', (string) $income);
-                if (str_contains($income, ',')) {
-                    $income = str_replace(',', '.', str_replace('.', '', $income));
-                }
-                if (! is_numeric($income) || $income < 0) {
-                    throw ValidationException::withMessages(['arquivo' => $m->origem('S'.$row).': renda inválida.']);
-                }
+                $this->campo = "family.{$index}.renda";
+                $rawIncome = (string) $income;
+                $parsed = NormalizadorFicha::renda($rawIncome);
+                $this->originals[$this->campo] = ['origem' => $m->origem('S'.$row), 'original' => $rawIncome, 'observacao' => $parsed['observacao']];
+                $income = $parsed['duvida'] ? $this->duvida($m->origem('S'.$row), $rawIncome, $parsed['valor'], 'Formato monetário duvidoso.', 'money') : $parsed['valor'];
             } else {
                 $income = null;
             }
-            $family[] = ['nome' => $name, 'data_nascimento' => $birth, 'grau_parentesco' => $m->valor('L'.$row), 'grau_instrucao' => $m->valor('M'.$row), 'estuda' => $this->simNaoTexto($m->valor('N'.$row)), 'inserido_cca' => $this->simNaoTexto($m->valor('O'.$row)), 'profissao' => $m->texto("P{$row}:R{$row}"), 'renda' => $income, 'fatores_risco' => $m->texto("U{$row}:V{$row}")];
-            $family[array_key_last($family)]['idade'] = $this->idade($m->valor('K'.$row));
+            $this->campo = "family.{$index}.estuda";
+            $study = $this->simNaoTexto($m->valor('N'.$row));
+            if ($study === null && $m->valor('N'.$row) !== null) {
+                $study = $this->duvida($m->origem('N'.$row), $m->valor('N'.$row), NormalizadorFicha::nome($m->valor('N'.$row)) === 'CRECHE' ? true : null, 'Resposta diferente de SIM/NÃO.', 'boolean');
+            }
+            $family[] = ['nome' => $name, 'data_nascimento' => $birth, 'grau_parentesco' => $m->valor('L'.$row), 'grau_instrucao' => $m->valor('M'.$row), 'estuda' => $study, 'inserido_cca' => $this->simNaoTexto($m->valor('O'.$row)), 'profissao' => $m->texto("P{$row}:R{$row}"), 'renda' => $income, 'fatores_risco' => $m->texto("U{$row}:V{$row}")];
+            $this->campo = "family.{$index}.idade";
+            $family[array_key_last($family)]['idade'] = $this->idade($m->valor('K'.$row), $m->origem('K'.$row));
             foreach (['data_nascimento' => 'J', 'grau_parentesco' => 'L', 'grau_instrucao' => 'M', 'estuda' => 'N', 'inserido_cca' => 'O', 'profissao' => 'P', 'renda' => 'S', 'fatores_risco' => 'U'] as $key => $col) {
                 if (end($family)[$key] === null || end($family)[$key] === '') {
                     $warnings[] = $m->origem($col.$row).": {$key} do familiar não informado.";
@@ -196,23 +260,49 @@ class MapeadorFicha
             if (! $name = $m->resposta($nameRange)) {
                 continue;
             }
-            try {
-                $birth = NormalizadorFicha::data($m->resposta($birthRange), $book->getExcelCalendar());
-            } catch (\InvalidArgumentException $e) {
-                throw ValidationException::withMessages(['arquivo' => $m->origem($birthRange).': '.$e->getMessage()]);
+            $index = count($parents);
+            $omitted = false;
+            if (preg_match('/NAO DECLARAD|NAO INFORMAD|DESCONHECID|NAO SABE|NAO CONHECE/u', NormalizadorFicha::nome($name))) {
+                $this->campo = "parents.{$index}.nome";
+                $this->duvida($m->origem($nameRange), $name, 'Confirmar ausência de cadastro', 'Informação sobre ausência do responsável; será preservada como observação.', 'omission');
+                $name = null;
+                $omitted = true;
             }
+            $this->campo = "parents.{$index}.data_nascimento";
+            $birth = $this->dataRevisavel($m->resposta($birthRange), $book->getExcelCalendar(), $m->origem($birthRange));
             $parent = ['nome' => $name, 'data_nascimento' => $birth, 'parentesco' => $kinship, 'profissao' => $m->resposta($jobRange), 'desempregado' => $m->opcoes($unemployedRange) ? true : null];
-            $parent['idade'] = $this->idade($m->resposta($kinship === 'MAE' ? 'B11:F11' : 'K11:N11'));
-            if (NormalizadorFicha::nome($name) === NormalizadorFicha::nome($guardian['nome']) && $birth === $guardian['data_nascimento']) {
+            $ageRange = $kinship === 'MAE' ? 'B11:F11' : 'K11:N11';
+            $this->campo = "parents.{$index}.idade";
+            $parent['idade'] = $this->idade($m->resposta($ageRange), $m->origem($ageRange));
+            if (! $omitted && NormalizadorFicha::nome($name) === NormalizadorFicha::nome($guardian['nome']) && $birth === $guardian['data_nascimento']) {
                 $guardian['profissao'] = $parent['profissao'];
                 $guardian['desempregado'] = $parent['desempregado'];
+                foreach ($this->issues as &$issue) {
+                    if (str_starts_with($issue['campo'], "parents.{$index}.")) {
+                        $issue['campo'] = str_replace("parents.{$index}.", 'guardian.', $issue['campo']);
+                    }
+                }
+                unset($issue);
             } else {
                 $parents[] = $parent;
             }
         }
         $answers = [];
         foreach (self::ANAMNESE as $key => [$label, $range, $options]) {
+            $this->campo = 'answers.'.$key;
             $value = $options ? $this->opcao($a, $range, $options, $key === 'responsavel_rotina') : $this->respostaAnamnese($a, $range);
+            if (in_array($key, ['responsavel_rotina', 'situacao_pais'])) {
+                $text = $a->texto($range) ?? '';
+                if (preg_match('/\bOutros?\b(.*)$/iu', $text, $other) && trim($other[1], " :\t\n\r\0\x0B()") !== '') {
+                    $complement = trim($other[1], " :\t\n\r\0\x0B()");
+                    $answers[$key.'_outros'] = $complement;
+                    $option = $key === 'responsavel_rotina' ? 'outros' : 'outro';
+                    if (! str_contains($value ?? '', $option)) {
+                        $suggestion = $value ? $value.', '.$option : $option;
+                        $value = $this->duvida($a->origem($range), $text, $suggestion, 'Outros preenchido sem marcação.', 'choice', [$suggestion]);
+                    }
+                }
+            }
             // These answers continue at the left edge of the following rows.
             $continuations = ['queixas_problemas_escola' => 'C62:BH65', 'fator_marcante' => 'C101:BH103', 'relacao_familiares' => 'C106:BH107', 'relacao_colegas' => 'C120:BH120'];
             if (isset($continuations[$key])) {
@@ -240,11 +330,8 @@ class MapeadorFicha
             }
         }
         $metadata = ['respondido_por' => $a->texto('K9:AK9'), 'data_ficha' => null];
-        try {
-            $metadata['data_ficha'] = NormalizadorFicha::data($a->valor('AO9'), $book->getExcelCalendar());
-        } catch (\InvalidArgumentException $e) {
-            throw ValidationException::withMessages(['arquivo' => $a->origem('AO9').': '.$e->getMessage()]);
-        }
+        $this->campo = 'answers.data_preenchimento';
+        $metadata['data_ficha'] = $this->dataRevisavel($a->valor('AO9'), $book->getExcelCalendar(), $a->origem('AO9'));
         if ($metadata['respondido_por']) {
             $answers['respondido_por'] = $metadata['respondido_por'];
         }
@@ -255,25 +342,58 @@ class MapeadorFicha
         $warnings[] = '1.Matrícula!B46:V68 e 3.Acompanhamento: conteúdo preservado somente no Excel original.';
         $warnings[] = '2.Anamnese!C72:BH73: gestação/parto sem campo equivalente; preservado no Excel original.';
 
-        return compact('child', 'guardian', 'housing', 'contacts', 'family', 'parents', 'answers', 'metadata', 'warnings');
+        foreach (['child' => ['nome', 'data_nascimento'], 'guardian' => ['nome']] as $group => $fields) {
+            foreach ($fields as $field) {
+                $values = $group === 'child' ? $child : $guardian;
+                $this->campo = $group.'.'.$field;
+                if (empty($values[$field]) && ! in_array($this->campo, array_column($this->issues, 'campo'))) {
+                    $source = $this->originals[$this->campo];
+                    $this->duvida($source['origem'], $source['original'], null, 'Identificação obrigatória ausente.', str_starts_with($field, 'data_') ? 'date' : 'string');
+                }
+            }
+        }
+        if (! $guardian['cpf'] && ! $guardian['data_nascimento']) {
+            foreach (['cpf', 'data_nascimento'] as $field) {
+                $this->campo = 'guardian.'.$field;
+                if (! in_array($this->campo, array_column($this->issues, 'campo'))) {
+                    $source = $this->originals[$this->campo];
+                    $this->duvida($source['origem'], $source['original'], null, 'Informe CPF ou nascimento para identificar o responsável principal.', $field === 'cpf' ? 'cpf' : 'date');
+                }
+            }
+        }
+        $issues = $this->issues;
+        $originals = $this->originals;
+        return compact('child', 'guardian', 'housing', 'contacts', 'family', 'parents', 'answers', 'metadata', 'warnings', 'issues', 'originals');
     }
 
     private function opcao(CelulasFicha $sheet, string $range, array $options, bool $multipla = false): ?string
     {
         $found = [];
+        $unrecognized = false;
         foreach ($sheet->opcoes($range) as $selected) {
+            $recognized = false;
+            if ($this->campo === 'guardian.recebe_transferencia_renda'
+                && preg_match('/^(BOLSA FAMILIA|RENDA MINIMA|RENDA CIDADA)\b/u', NormalizadorFicha::nome($selected))) {
+                $found[] = 'sim';
+                continue;
+            }
             // Longest labels first: "Mãe e Pai" must not match "Mãe".
             uasort($options, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
             foreach ($options as $value => $label) {
                 if (str_starts_with(NormalizadorFicha::nome($selected), NormalizadorFicha::nome($label))) {
                     $found[] = (string) $value;
+                    $recognized = true;
                     break;
                 }
             }
+            $unrecognized = $unrecognized || ! $recognized;
         }
         $found = array_unique($found);
+        if ($unrecognized) {
+            return $this->duvida($sheet->origem($range), $sheet->texto($range), null, 'Marcação não reconhecida entre as opções do campo.', 'choice', array_keys($options));
+        }
         if (! $multipla && count($found) > 1) {
-            throw ValidationException::withMessages(['arquivo' => $sheet->origem($range).': mais de uma opção marcada.']);
+            return $this->duvida($sheet->origem($range), $sheet->texto($range), null, 'Mais de uma opção marcada.', 'choice', array_keys($options));
         }
 
         return $found ? implode(', ', $found) : null;
@@ -281,7 +401,12 @@ class MapeadorFicha
 
     private function booleano(CelulasFicha $sheet, string $range): ?bool
     {
+        $before = count($this->issues);
         $value = $this->opcao($sheet, $range, ['sim' => 'Sim', 'nao' => 'Não']);
+        if (count($this->issues) > $before) {
+            $this->issues[array_key_last($this->issues)]['tipo'] = 'boolean';
+            $this->issues[array_key_last($this->issues)]['opcoes'] = [];
+        }
 
         return $value === null ? null : $value === 'sim';
     }
@@ -298,9 +423,13 @@ class MapeadorFicha
         return $value ? NormalizadorFicha::nome($value) : null;
     }
 
-    private function idade(mixed $value): ?int
+    private function idade(mixed $value, string $origin): ?int
     {
-        return preg_match('/^\s*(\d{1,3})(?:\s*ANOS?)?\s*$/iu', (string) $value, $match) ? (int) $match[1] : null;
+        try {
+            return NormalizadorFicha::inteiro($value, 999);
+        } catch (\InvalidArgumentException $e) {
+            return $this->duvida($origin, $value, null, $e->getMessage(), 'age');
+        }
     }
 
     private function respostaAnamnese(CelulasFicha $sheet, string $range): ?string

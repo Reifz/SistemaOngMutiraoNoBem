@@ -11,6 +11,8 @@ class Crianca extends Model
 
     protected $table = 'criancas';
 
+    protected $hidden = ['dados_importacao'];
+
     protected $fillable = [
         'responsavel_id',
         'turma_id',
@@ -39,6 +41,7 @@ class Crianca extends Model
         'possui_deficiencia',
         'anexo_certidao',
         'anexo_excel_matricula',
+        'dados_importacao',
         'anexo_rg',
         'anexo_cpf',
         'anexo_comprovante_residencia',
@@ -50,6 +53,7 @@ class Crianca extends Model
     ];
 
     protected $casts = [
+        'dados_importacao' => 'encrypted:array',
         'data_nascimento' => 'date',
         'data_inscricao' => 'date',
         'data_matricula' => 'date',

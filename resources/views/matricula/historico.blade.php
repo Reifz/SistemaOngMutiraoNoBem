@@ -65,6 +65,10 @@
                     </form>
                 </div>
 
+                @if(auth()->user()->ativo && auth()->user()->isAdmin() && $crianca->dados_importacao)
+                    @include('importacao.relatorio', ['relatorio' => $crianca->dados_importacao])
+                @endif
+
                 <!-- Linha do Tempo (Logs) -->
                 <div class="relative">
                     <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-multirao-roxo/10"></div>

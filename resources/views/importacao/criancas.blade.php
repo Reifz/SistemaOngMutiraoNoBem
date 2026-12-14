@@ -14,7 +14,7 @@
             @if ($result = session('importacao'))
                 <div role="status" class="bg-green-100 border-l-4 border-green-500 text-green-800 p-4 mb-6">
                     <p class="font-bold">Cadastro importado com sucesso!</p>
-                    <p>A matrícula e a anamnese de {{ $result['nome'] }} foram registradas.</p>
+                    <p>{{ $result['nome'] }}: matrícula registrada; {{ !empty($result['anamnese_pendente']) ? 'anamnese pendente. A criança aguardará o preenchimento da anamnese.' : 'anamnese concluída.' }}</p>
                     <a class="underline" href="{{ route('matricula.historico', $result['id']) }}">Ver cadastro e histórico</a>
                 </div>
                 @if(!empty($result['avisos']))
@@ -57,7 +57,7 @@
                     <p id="arquivo-ajuda" class="mt-2 text-sm text-gray-500">Uma ficha por vez, em Excel (.xlsx), de até 5 MB.</p>
                 </div>
                 <div class="flex items-center justify-end mt-8 pt-6 border-t action-group">
-                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Importar ficha</button>
+                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Ler e revisar ficha</button>
                 </div>
             </form>
             </div>

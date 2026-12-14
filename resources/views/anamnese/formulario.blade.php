@@ -76,6 +76,9 @@
                                     @endforeach
                                 </div>
                                 <p class="text-sm text-gray-500 mt-1">Pode marcar mais de uma opção.</p>
+                                <label class="block mt-3">Outros responsáveis: quem?
+                                    <input type="text" name="responsavel_rotina_outros" value="{{ old('responsavel_rotina_outros', $dados['responsavel_rotina_outros'] ?? '') }}" class="w-full rounded-md border-gray-300" maxlength="1000">
+                                </label>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1 tracking-tight">Qual motivo?</label>
@@ -98,6 +101,9 @@
                                     <option value="separados" {{ ($dados['situacao_pais'] ?? '') == 'separados' ? 'selected' : '' }}>Separados</option>
                                     <option value="outro" {{ ($dados['situacao_pais'] ?? '') == 'outro' ? 'selected' : '' }}>Outro</option>
                                 </select>
+                                <label class="block mt-3">Outra situação dos pais
+                                    <input type="text" name="situacao_pais_outros" value="{{ old('situacao_pais_outros', $dados['situacao_pais_outros'] ?? '') }}" class="w-full rounded-md border-gray-300" maxlength="1000">
+                                </label>
                             </div>
                         </div>
                         <div>

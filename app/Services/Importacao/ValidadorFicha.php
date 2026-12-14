@@ -17,7 +17,10 @@ class ValidadorFicha
             'guardian.nome' => 'required|string|max:255',
             'guardian.cpf' => 'nullable|digits:11',
             'guardian.data_nascimento' => 'nullable|date|before_or_equal:today',
-            'answers' => 'required|array|min:1',
+            'answers' => 'present|array',
+            'family.*.renda' => 'nullable|numeric|min:0|max:99999999.99',
+            'family.*.data_nascimento' => 'nullable|date|before_or_equal:today',
+            'parents.*.data_nascimento' => 'nullable|date|before_or_equal:today',
         ];
         $validator = Validator::make($data, $rules);
         $messages = [];
@@ -29,7 +32,7 @@ class ValidadorFicha
         ];
         foreach ($validator->errors()->messages() as $key => $errors) {
             foreach ($errors as $error) {
-                $messages[] = $origins[$key].': '.$error;
+                $messages[] = ($origins[$key] ?? '1.Matrícula: '.$key).': '.$error;
             }
         }
         if (! $data['guardian']['cpf'] && ! $data['guardian']['data_nascimento']) {
@@ -43,8 +46,8 @@ class ValidadorFicha
                 }
             }
         }
-        $clinical = array_diff_key($data['answers'], array_flip(['respondido_por', 'data_preenchimento', '_importacao']));
-        if (! $clinical) {
+        $clinical = array_filter(array_diff_key($data['answers'], array_flip(['respondido_por', 'data_preenchimento', '_importacao'])), fn ($v) => $v !== null && $v !== '' && $v !== []);
+        if (! $clinical && empty($data['anamnese_pendente'])) {
             $messages[] = '2.Anamnese!C20:BH126: informe pelo menos uma resposta reconhecível.';
         }
         if ($messages) {

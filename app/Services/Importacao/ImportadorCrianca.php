@@ -17,43 +17,44 @@ use Illuminate\Validation\ValidationException;
 
 class ImportadorCrianca
 {
-    public function __construct(private LeitorFichaExcel $reader, private MapeadorFicha $mapper, private ValidadorFicha $validator) {}
+    public function __construct(private ValidadorFicha $validator) {}
 
-    public function importar(UploadedFile $file, AnoLetivo $year, string $period, User $admin): array
+    public function importar(UploadedFile $file, AnoLetivo $year, string $period, User $admin, array $data, array $report, string $destination): array
     {
         abort_unless($admin->ativo && $admin->isAdmin(), 403);
         $start = hrtime(true);
-        $book = $this->reader->ler($file->getRealPath());
-        try {
-            $data = $this->mapper->mapear($book);
-        } finally {
-            $book->disconnectWorksheets();
-        }
         $this->validator->validar($data);
         $path = null;
         try {
-            $child = DB::transaction(function () use ($data, $file, $year, $period, $admin, &$path, $start) {
+            $child = DB::transaction(function () use ($data, $report, $destination, $file, $year, $period, $admin, &$path, $start) {
                 // A common lock serializes imports across school years before checking identity.
                 AnoLetivo::orderBy('id')->lockForUpdate()->firstOrFail();
                 $this->validator->verificarDuplicidade($data['child']);
                 $guardian = $this->responsavel($data['guardian']);
-                $path = $file->store('importacoes/criancas', 'local');
+                $report['adotados']['guardian'] = $this->dadosResponsavel($guardian, $data['guardian']);
+                if (! $guardian->wasRecentlyCreated) {
+                    $report['adotados']['contacts'] = $guardian->contatos->map(fn ($contact) => $contact->only(['tipo', 'numero', 'pessoa_contato']))->all();
+                }
+                $path = $file->storeAs('importacoes/criancas', $destination, 'local');
                 if (! $path) {
                     throw new \RuntimeException('Falha ao guardar o arquivo original.');
                 }
                 $child = Crianca::create($data['child'] + [
                     'responsavel_id' => $guardian->id,
                     'anexo_excel_matricula' => $path,
-                    'status' => 'ANAMNESE_CONCLUIDA',
+                    'status' => empty($data['anamnese_pendente']) ? 'ANAMNESE_CONCLUIDA' : 'APROVADA',
+                    'dados_importacao' => $report,
                     'periodo_ong' => $period,
                 ]);
                 $child->responsaveis()->attach($guardian->id, ['parentesco' => $data['guardian']['parentesco'], 'principal' => true]);
-                foreach ($data['parents'] as $parentData) {
+                foreach ($data['parents'] as $index => $parentData) {
                     $parent = $this->responsavel($parentData);
+                    $report['adotados']['parents'][$index] = $this->dadosResponsavel($parent, $parentData);
                     if (! $child->responsaveis()->where('responsaveis.id', $parent->id)->exists()) {
                         $child->responsaveis()->attach($parent->id, ['parentesco' => $parentData['parentesco'], 'principal' => false]);
                     }
                 }
+                $child->update(['dados_importacao' => $report]);
                 // Existing guardians are reused without changing their contacts or other data.
                 if ($guardian->wasRecentlyCreated) {
                     foreach ($data['contacts'] as $contact) {
@@ -66,12 +67,14 @@ class ImportadorCrianca
                 }
                 Inscricao::create(['crianca_id' => $child->id, 'status' => 'APROVADA', 'consentimento_lgpd' => null, 'data_criacao' => now()]);
                 $annual = array_intersect_key($data['child'], array_flip(['escola', 'tipo_escola', 'serie', 'periodo_escolar', 'data_matricula', 'data_desligamento', 'motivo_desligamento']));
-                Matricula::create($annual + ['crianca_id' => $child->id, 'ano_letivo_id' => $year->id, 'periodo_ong' => $period, 'status' => 'ANAMNESE_CONCLUIDA', 'origem' => 'IMPORTACAO_EXCEL']);
-                Anamnese::create(['crianca_id' => $child->id, 'ano_letivo_id' => $year->id, 'dados_json' => $data['answers'] + ['_importacao' => $data['metadata']]]);
+                Matricula::create($annual + ['crianca_id' => $child->id, 'ano_letivo_id' => $year->id, 'periodo_ong' => $period, 'status' => empty($data['anamnese_pendente']) ? 'ANAMNESE_CONCLUIDA' : 'APROVADA', 'origem' => 'IMPORTACAO_EXCEL']);
+                if (empty($data['anamnese_pendente'])) {
+                    Anamnese::create(['crianca_id' => $child->id, 'ano_letivo_id' => $year->id, 'dados_json' => $data['answers'] + ['_importacao' => $data['metadata']]]);
+                }
                 LogAuditoria::create([
-                    'usuario_id' => $admin->id, 'acao' => 'Importação Excel: matrícula e anamnese concluídas',
+                    'usuario_id' => $admin->id, 'acao' => empty($data['anamnese_pendente']) ? 'Importação Excel: matrícula e anamnese concluídas' : 'Importação Excel: anamnese pendente',
                     'tabela_afetada' => 'criancas', 'registro_id' => $child->id, 'data_hora' => now(),
-                    'detalhes' => json_encode(['arquivo' => $file->getClientOriginalName(), 'ano' => $year->ano, 'periodo' => $period, 'avisos' => $data['warnings'], 'ficha' => $data['metadata'], 'tempo_ms' => round((hrtime(true) - $start) / 1e6, 2), 'pico_memoria_bytes' => memory_get_peak_usage(true)], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    'detalhes' => json_encode(['ano' => $year->ano, 'periodo' => $period, 'quantidade_avisos' => count($data['warnings']), 'decisoes' => count($report['decisoes']), 'anamnese_pendente' => ! empty($data['anamnese_pendente']), 'tempo_ms' => round((hrtime(true) - $start) / 1e6, 2)], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 ]);
 
                 return $child;
@@ -107,5 +110,15 @@ class ImportadorCrianca
         }
 
         return $matches[0] ?? Responsavel::create($data + ['email' => null, 'telefone' => null, 'consentimento_lgpd' => null]);
+    }
+
+    private function dadosResponsavel(Responsavel $guardian, array $source): array
+    {
+        $values = [];
+        foreach ($source as $key => $value) {
+            $adopted = $key === 'parentesco' ? $value : $guardian->getAttribute($key);
+            $values[$key] = $adopted instanceof \DateTimeInterface ? $adopted->format('Y-m-d') : $adopted;
+        }
+        return $values;
     }
 }

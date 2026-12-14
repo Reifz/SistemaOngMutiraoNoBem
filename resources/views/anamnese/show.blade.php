@@ -90,6 +90,7 @@
                             <div>
                                 <span class="block text-xs font-bold text-gray-500 uppercase tracking-tight">Responsável pela rotina:</span>
                                 <p class="text-gray-800 font-medium uppercase">{{ $dados['responsavel_rotina'] ?? 'Não informado' }}</p>
+                                @if(!empty($dados['responsavel_rotina_outros']))<p>Outros: {{ $dados['responsavel_rotina_outros'] }}</p>@endif
                             </div>
                             <div>
                                 <span class="block text-xs font-bold text-gray-500 uppercase tracking-tight">Motivo:</span>
@@ -102,6 +103,7 @@
                             <div>
                                 <span class="block text-xs font-bold text-gray-500 uppercase tracking-tight">Situação dos pais:</span>
                                 <p class="text-gray-800 font-medium uppercase">{{ $dados['situacao_pais'] ?? 'Não informado' }}</p>
+                                @if(!empty($dados['situacao_pais_outros']))<p>Outra situação: {{ $dados['situacao_pais_outros'] }}</p>@endif
                             </div>
                         </div>
                         <div>

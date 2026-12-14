@@ -7,6 +7,25 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class NormalizadorFicha
 {
+    public static function renda(string $text): array
+    {
+        $text = trim($text);
+        $result = ['valor' => null, 'observacao' => $text, 'duvida' => true];
+        if (preg_match('/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+\.\d{2})$/u', $text, $bad)) {
+            $result['valor'] = substr(str_replace('.', '', $bad[1]), 0, -2).'.'.substr($bad[1], -2);
+            return $result;
+        }
+        if (preg_match('/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:[.,]\d{2})?)(?:\s+(.+))?$/u', $text, $m)) {
+            $number = $m[1];
+            $value = str_contains($number, ',') ? str_replace(',', '.', str_replace('.', '', $number))
+                : (preg_match('/^\d{1,3}(?:\.\d{3})+$/', $number) ? str_replace('.', '', $number) : $number);
+            if (! isset($m[2]) || (! preg_match('/\d/u', $m[2])
+                && ! preg_match('/\b(SALARIOS?|MINIMOS?|SM|OU MAIS|APROXIMADAMENTE)\b/u', self::nome($m[2])))) {
+                return ['valor' => $value, 'observacao' => $m[2] ?? null, 'duvida' => false];
+            }
+        }
+        return $result;
+    }
     public static function valorInformado(mixed $value): mixed
     {
         return is_string($value) && self::nome($value) === 'NAO SABE' ? null : $value;
@@ -22,6 +41,26 @@ class NormalizadorFicha
         $digits = preg_replace('/\D/', '', $value ?? '');
 
         return $digits === '' ? null : ($tamanho ? str_pad($digits, $tamanho, '0', STR_PAD_LEFT) : $digits);
+    }
+
+    public static function inteiro(mixed $value, int $maximo = 2147483647): ?int
+    {
+        $text = trim((string) self::valorInformado($value));
+        if ($text === '') {
+            return null;
+        }
+
+        preg_match_all('/[+-]?\d+(?:[.,]\d+)*/u', $text, $matches);
+        if (count($matches[0]) !== 1 || ! ctype_digit($matches[0][0])) {
+            throw new \InvalidArgumentException('Informe um único número inteiro não negativo, com ou sem texto (ex.: 4 pessoas).');
+        }
+        $digits = ltrim($matches[0][0], '0') ?: '0';
+        $limit = (string) $maximo;
+        if (strlen($digits) > strlen($limit) || (strlen($digits) === strlen($limit) && strcmp($digits, $limit) > 0)) {
+            throw new \InvalidArgumentException('Número inteiro fora do intervalo permitido.');
+        }
+
+        return (int) $digits;
     }
 
     public static function data(mixed $value, int $calendar = Date::CALENDAR_WINDOWS_1900): ?string

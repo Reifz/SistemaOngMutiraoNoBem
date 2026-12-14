@@ -61,7 +61,7 @@ class CriancaDeletionService
                 if ($this->isReferenced($path)) {
                     continue;
                 }
-                if (! str_starts_with($path, 'anexos/') || preg_match('~(?:^|/)\.\.(?:/|$)|\\\\~', $path)) {
+                if ((! str_starts_with($path, 'anexos/') && ! str_starts_with($path, 'importacoes/criancas/')) || preg_match('~(?:^|/)\.\.(?:/|$)|\\\\~', $path)) {
                     throw new RuntimeException('Caminho de anexo inválido para exclusão.');
                 }
                 foreach (['local', 'public'] as $disk) {
