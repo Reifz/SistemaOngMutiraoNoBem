@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.2.1...v1.3.0) (2026-12-14)
+
+
+### Features
+
+* adiciona importacao Excel e melhorias de gestao ([cc12b8b](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/cc12b8ba801b4bcf9d56d95735e01f0b7f5348aa))
+
 ## [1.2.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.2.0...v1.2.1) (2026-12-09)
 
 
