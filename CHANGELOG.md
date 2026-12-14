@@ -1,3 +1,10 @@
+## [1.5.2](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.1...v1.5.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* esclarecer conflito de CPF na importacao de criancas ([a91e2b3](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/a91e2b3de60bb5ca157877f5ff91660633d244fd))
+
 ## [1.5.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.0...v1.5.1) (2026-12-14)
 
 
