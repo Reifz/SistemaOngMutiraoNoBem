@@ -212,7 +212,7 @@ class MapeadorFicha
         }
         $answers = [];
         foreach (self::ANAMNESE as $key => [$label, $range, $options]) {
-            $value = $options ? $this->opcao($a, $range, $options) : $this->respostaAnamnese($a, $range);
+            $value = $options ? $this->opcao($a, $range, $options, $key === 'responsavel_rotina') : $this->respostaAnamnese($a, $range);
             // These answers continue at the left edge of the following rows.
             $continuations = ['queixas_problemas_escola' => 'C62:BH65', 'fator_marcante' => 'C101:BH103', 'relacao_familiares' => 'C106:BH107', 'relacao_colegas' => 'C120:BH120'];
             if (isset($continuations[$key])) {
@@ -258,7 +258,7 @@ class MapeadorFicha
         return compact('child', 'guardian', 'housing', 'contacts', 'family', 'parents', 'answers', 'metadata', 'warnings');
     }
 
-    private function opcao(CelulasFicha $sheet, string $range, array $options): ?string
+    private function opcao(CelulasFicha $sheet, string $range, array $options, bool $multipla = false): ?string
     {
         $found = [];
         foreach ($sheet->opcoes($range) as $selected) {
@@ -272,11 +272,11 @@ class MapeadorFicha
             }
         }
         $found = array_unique($found);
-        if (count($found) > 1) {
+        if (! $multipla && count($found) > 1) {
             throw ValidationException::withMessages(['arquivo' => $sheet->origem($range).': mais de uma opção marcada.']);
         }
 
-        return $found ? reset($found) : null;
+        return $found ? implode(', ', $found) : null;
     }
 
     private function booleano(CelulasFicha $sheet, string $range): ?bool

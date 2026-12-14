@@ -102,6 +102,13 @@ class AnamneseController extends Controller
         
         // Coleta todos os campos exceto o token CSRF
         $dados = $request->except(['_token']);
+        // Keep the text format used by existing records, details and PDFs.
+        if (is_array($dados['responsavel_rotina'] ?? null)) {
+            $request->validate([
+                'responsavel_rotina.*' => 'string|in:mae,pai,mae e pai,outros',
+            ]);
+            $dados['responsavel_rotina'] = implode(', ', array_unique($dados['responsavel_rotina']));
+        }
 
         // Salva ou atualiza a Anamnese para o ano atual
         \App\Models\Anamnese::updateOrCreate(

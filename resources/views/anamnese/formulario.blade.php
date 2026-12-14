@@ -64,13 +64,18 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1 tracking-tight">Quem é o responsável que está a frente da rotina da criança?</label>
-                                <select name="responsavel_rotina" class="w-full rounded-md border-gray-300 shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
-                                    <option value="">Selecione...</option>
-                                    <option value="mae" {{ ($dados['responsavel_rotina'] ?? '') == 'mae' ? 'selected' : '' }}>Mãe</option>
-                                    <option value="pai" {{ ($dados['responsavel_rotina'] ?? '') == 'pai' ? 'selected' : '' }}>Pai</option>
-                                    <option value="mae e pai" {{ ($dados['responsavel_rotina'] ?? '') == 'mae e pai' ? 'selected' : '' }}>Mãe e Pai</option>
-                                    <option value="outros" {{ ($dados['responsavel_rotina'] ?? '') == 'outros' ? 'selected' : '' }}>Outros</option>
-                                </select>
+                                @php
+                                    $responsaveisRotina = explode(', ', $dados['responsavel_rotina'] ?? '');
+                                @endphp
+                                <div class="flex flex-wrap gap-4">
+                                    @foreach(['mae' => 'Mãe', 'pai' => 'Pai', 'mae e pai' => 'Mãe e Pai', 'outros' => 'Outros'] as $valor => $rotulo)
+                                        <label class="inline-flex items-center gap-2">
+                                            <input type="checkbox" name="responsavel_rotina[]" value="{{ $valor }}" @checked(in_array($valor, $responsaveisRotina, true)) class="rounded border-gray-300 text-multirao-roxo focus:ring-multirao-roxo">
+                                            <span>{{ $rotulo }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Pode marcar mais de uma opção.</p>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1 tracking-tight">Qual motivo?</label>
