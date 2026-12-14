@@ -12,7 +12,7 @@ class CelulasFicha
 {
     public function __construct(public readonly Worksheet $sheet) {}
 
-    public function valor(string $address): mixed
+    public function valor(string $address, bool $normalizar = true): mixed
     {
         $cell = $this->sheet->getCell($address);
         if ($cell->isFormula()) {
@@ -20,7 +20,10 @@ class CelulasFicha
         }
         $value = $cell->getValue();
         if ($value instanceof RichText) {
-            return $value->getPlainText();
+            $value = $value->getPlainText();
+        }
+        if ($normalizar) {
+            $value = NormalizadorFicha::valorInformado($value);
         }
 
         // Formatted numbers retain leading zeroes in documents.
@@ -37,15 +40,15 @@ class CelulasFicha
     {
         $parts = $this->partes($range);
 
-        return $parts ? implode(' ', $parts) : null;
+        return $parts ? NormalizadorFicha::valorInformado(implode(' ', $parts)) : null;
     }
 
-    public function partes(string $range): array
+    public function partes(string $range, bool $normalizar = true): array
     {
         $parts = [];
         foreach ($this->sheet->getCellCollection()->getCoordinates() as $address) {
             if ($this->sheet->getCell($address)->isInRange($range)) {
-                $value = trim((string) $this->valor($address));
+                $value = trim((string) $this->valor($address, $normalizar));
                 if ($value !== '') {
                     $parts[$address] = $value;
                 }
@@ -69,15 +72,19 @@ class CelulasFicha
         }
         $colon = mb_strpos($text, ':');
 
-        return trim($colon === false ? $text : mb_substr($text, $colon + 1)) ?: null;
+        return NormalizadorFicha::valorInformado(trim($colon === false ? $text : mb_substr($text, $colon + 1))) ?: null;
     }
 
     /** Marked options can be inline (X) or an X before a label in the next cell. */
     public function opcoes(string $range): array
     {
-        $text = $this->texto($range) ?? '';
+        // Keep unknown labels until marks are paired, so their X cannot select the next option.
+        $text = implode(' ', $this->partes($range, false));
         preg_match_all('/(?:\(\s*[xX]\s*\)|(?<![\pL\pN])[xX](?![\pL\pN]))\s*([^()]+?)(?=\(|(?<![\pL\pN])[xX](?![\pL\pN])|$)/u', $text, $matches);
 
-        return array_map(fn ($v) => trim($v), $matches[1]);
+        return array_values(array_filter(array_map(
+            fn ($v) => preg_match('/^NAO SABE\b/', NormalizadorFicha::nome($v)) ? null : trim($v),
+            $matches[1]
+        ), fn ($v) => $v !== null));
     }
 }

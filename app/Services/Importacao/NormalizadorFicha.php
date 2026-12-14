@@ -7,6 +7,11 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class NormalizadorFicha
 {
+    public static function valorInformado(mixed $value): mixed
+    {
+        return is_string($value) && self::nome($value) === 'NAO SABE' ? null : $value;
+    }
+
     public static function nome(?string $value): string
     {
         return Str::upper(Str::ascii(preg_replace('/\s+/u', ' ', trim($value ?? ''))));

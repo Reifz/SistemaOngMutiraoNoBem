@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="max-w-8xl mx-auto sm:px-7 lg:px-9">
+    <div class="max-w-8xl mx-auto sm:px-7 lg:px-9" x-data="{ selectedChildName: '', deleteUrl: '' }">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8 text-gray-900">
                 
@@ -9,6 +9,16 @@
                         <p class="text-gray-500 text-sm italic uppercase font-bold tracking-widest"></p>
                     </div>
                 </div>
+
+                @if(session('success'))
+                    <div role="status" class="bg-green-100 text-green-800 p-4 mb-6 rounded">{{ session('success') }}</div>
+                @endif
+                @if(session('error'))
+                    <div role="alert" class="bg-red-100 text-red-800 p-4 mb-6 rounded">{{ session('error') }}</div>
+                @endif
+                @if($errors->any())
+                    <div role="alert" class="bg-red-100 text-red-800 p-4 mb-6 rounded">{{ $errors->first() }}</div>
+                @endif
 
                 <!-- Filtros -->
                 <div class="bg-indigo-50 p-6 rounded-lg border-2 border-indigo-100 mb-8">
@@ -114,6 +124,13 @@
                                         <a href="{{ route('matricula.historico', $crianca->id) }}" class="text-multirao-roxo hover:text-multirao-amarelo font-bold uppercase text-[10px] border border-multirao-roxo px-2 py-1 rounded transition">
                                             Ver Histórico
                                         </a>
+                                        @if(auth()->user()->ativo && auth()->user()->isAdmin())
+                                            <button type="button"
+                                                x-on:click="selectedChildName = @js($crianca->nome); deleteUrl = @js(route('criancas.destroy', $crianca)); $dispatch('open-modal', 'delete-child')"
+                                                class="text-red-700 bg-red-50 border border-red-200 px-3 py-1 rounded font-bold uppercase text-[10px] hover:bg-red-100">
+                                                Excluir criança
+                                            </button>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
@@ -132,5 +149,24 @@
                 </div>
             </div>
         </div>
+        @if(auth()->user()->ativo && auth()->user()->isAdmin())
+            <x-modal name="delete-child" maxWidth="lg" focusable>
+                <form method="POST" x-bind:action="deleteUrl || '#'" x-on:open-modal.window="if ($event.detail === 'delete-child') $el.reset()" class="p-6" role="dialog" aria-modal="true" aria-labelledby="delete-child-title">
+                    @csrf
+                    @method('DELETE')
+                    <h2 id="delete-child-title" class="text-lg font-bold text-multirao-roxo">Excluir esta criança definitivamente?</h2>
+                    <p class="font-semibold text-gray-900 mt-3 break-words" x-text="selectedChildName"></p>
+                    <p class="mt-3 text-sm text-gray-600">Serão apagados o cadastro, as matrículas de todos os anos, anamneses, familiares, moradia, mensagens vinculadas e anexos. Responsáveis usados por outras crianças serão preservados. Esta ação não pode ser desfeita.</p>
+                    <label class="mt-4 flex items-start gap-2 text-sm text-gray-700">
+                        <input type="checkbox" name="confirmacao" value="1" required class="mt-1 rounded border-gray-300 text-red-600 focus:ring-red-600">
+                        Confirmo a exclusão definitiva desta criança e dos dados vinculados.
+                    </label>
+                    <div class="mt-6 flex flex-wrap justify-end gap-3">
+                        <x-secondary-button x-on:click="$dispatch('close')">Cancelar</x-secondary-button>
+                        <x-danger-button x-bind:disabled="!deleteUrl">Excluir definitivamente</x-danger-button>
+                    </div>
+                </form>
+            </x-modal>
+        @endif
     </div>
 </x-app-layout>

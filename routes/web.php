@@ -91,6 +91,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::middleware(['admin'])->group(function () {
+        Route::delete('/criancas/{crianca}', [App\Http\Controllers\CriancaController::class, 'destroy'])->name('criancas.destroy');
         Route::get('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'index'])->name('importacao.criancas.index');
         Route::post('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'store'])->name('importacao.criancas.store');
         Route::resource('usuarios', App\Http\Controllers\UserController::class)
