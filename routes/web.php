@@ -94,9 +94,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/criancas/{crianca}', [App\Http\Controllers\CriancaController::class, 'destroy'])->name('criancas.destroy');
         Route::get('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'index'])->name('importacao.criancas.index');
         Route::post('/importar-criancas', [App\Http\Controllers\ImportacaoCriancaController::class, 'store'])->name('importacao.criancas.store');
-        Route::get('/importar-criancas/{token}', [App\Http\Controllers\ImportacaoCriancaController::class, 'show'])->name('importacao.criancas.revisao');
-        Route::post('/importar-criancas/{token}/confirmar', [App\Http\Controllers\ImportacaoCriancaController::class, 'confirmar'])->name('importacao.criancas.confirmar');
-        Route::delete('/importar-criancas/{token}', [App\Http\Controllers\ImportacaoCriancaController::class, 'cancelar'])->name('importacao.criancas.cancelar');
         Route::resource('usuarios', App\Http\Controllers\UserController::class)
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);

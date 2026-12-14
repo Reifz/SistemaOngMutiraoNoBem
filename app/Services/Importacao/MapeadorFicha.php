@@ -184,6 +184,15 @@ class MapeadorFicha
         $this->campo = 'guardian.tem_cadastro_unico';
         $guardian['tem_cadastro_unico'] = $this->booleano($m, 'B42:K42');
         $this->campo = 'guardian.recebe_bpc';
+        $bpcNotes = [];
+        foreach ($m->opcoes('B44:V44') as $selected) {
+            if (preg_match('/^Outro\s*:\s*(.+)$/iu', $selected, $note)) {
+                $bpcNotes[] = trim($note[1]);
+            }
+        }
+        $this->originals[$this->campo] = ['origem' => $m->origem('B44:V44'),
+            'original' => implode(' ', $m->partes('B44:V44', false)),
+            'observacao' => $bpcNotes ? implode('; ', $bpcNotes) : null];
         $guardian['recebe_bpc'] = $this->booleano($m, 'B44:V44');
         $this->campo = 'guardian.recebe_transferencia_renda';
         $guardian['recebe_transferencia_renda'] = $this->booleano($m, 'B43:V43');
@@ -370,8 +379,15 @@ class MapeadorFicha
     {
         $found = [];
         $unrecognized = false;
-        foreach ($sheet->opcoes($range) as $selected) {
+        $selectedOptions = $sheet->opcoes($range);
+        $bpcYes = $this->campo === 'guardian.recebe_bpc'
+            && count(array_filter($selectedOptions, fn ($selected) => preg_match('/^SIM\b/u', NormalizadorFicha::nome($selected)))) > 0;
+        foreach ($selectedOptions as $selected) {
             $recognized = false;
+            // BPC subcategories describe the marked Sim; they are not competing answers.
+            if ($bpcYes && preg_match('/^(IDOSO|PESSOA COM DEFICIENCIA|OUTRO)\b/u', NormalizadorFicha::nome($selected))) {
+                continue;
+            }
             if ($this->campo === 'guardian.recebe_transferencia_renda'
                 && preg_match('/^(BOLSA FAMILIA|RENDA MINIMA|RENDA CIDADA)\b/u', NormalizadorFicha::nome($selected))) {
                 $found[] = 'sim';

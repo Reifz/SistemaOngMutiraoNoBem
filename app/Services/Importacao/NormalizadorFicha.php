@@ -11,9 +11,8 @@ class NormalizadorFicha
     {
         $text = trim($text);
         $result = ['valor' => null, 'observacao' => $text, 'duvida' => true];
-        if (preg_match('/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+\.\d{2})$/u', $text, $bad)) {
-            $result['valor'] = substr(str_replace('.', '', $bad[1]), 0, -2).'.'.substr($bad[1], -2);
-            return $result;
+        if (preg_match('/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+)\.(\d{2})(\s+.+)?$/u', $text, $money)) {
+            $text = str_replace('.', '', $money[1]).'.'.$money[2].($money[3] ?? '');
         }
         if (preg_match('/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:[.,]\d{2})?)(?:\s+(.+))?$/u', $text, $m)) {
             $number = $m[1];
@@ -67,6 +66,10 @@ class NormalizadorFicha
     {
         if ($value === null || trim((string) $value) === '') {
             return null;
+        }
+        if (is_string($value)) {
+            $value = str_replace(['o', 'O'], '0', trim($value));
+            $value = preg_replace('/(?<=\d)²(?=\d{4}$)/u', '/', $value);
         }
         if (is_numeric($value)) {
             if ($value < 1 || $value > 100000) {

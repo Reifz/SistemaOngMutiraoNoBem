@@ -57,7 +57,7 @@
                     <p id="arquivo-ajuda" class="mt-2 text-sm text-gray-500">Uma ficha por vez, em Excel (.xlsx), de até 5 MB.</p>
                 </div>
                 <div class="flex items-center justify-end mt-8 pt-6 border-t action-group">
-                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Ler e revisar ficha</button>
+                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Importar ficha</button>
                 </div>
             </form>
             </div>
