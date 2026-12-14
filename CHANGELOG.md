@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.3.0...v1.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* permite varios responsaveis pela rotina na anamnese ([03b5798](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/03b57986af4158ad90017f4ed4dcc24edd82200c))
+
 # [1.3.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.2.1...v1.3.0) (2026-12-14)
 
 
