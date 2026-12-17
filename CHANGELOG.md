@@ -1,3 +1,10 @@
+## [1.5.3](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.2...v1.5.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* corrige reativacao do ano letivo e numeros com zeros em turmas ([2a2e34a](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/2a2e34a1ddf929e874e8854a2dfc769be5cb6f68))
+
 ## [1.5.2](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.1...v1.5.2) (2026-12-14)
 
 
