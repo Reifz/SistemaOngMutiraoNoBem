@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.6.0...v1.6.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* importar fichas Excel com campos invalidos e valores provisorios ([f9b1476](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/f9b147613b1013279998abf68c135790d68945ef))
+
 # [1.6.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.4...v1.6.0) (2026-12-17)
 
 
