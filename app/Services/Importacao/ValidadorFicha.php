@@ -35,9 +35,6 @@ class ValidadorFicha
                 $messages[] = ($origins[$key] ?? '1.Matrícula: '.$key).': '.$error;
             }
         }
-        if (! $data['guardian']['cpf'] && ! $data['guardian']['data_nascimento']) {
-            $messages[] = '1.Matrícula!L42/O40: informe CPF ou nascimento para identificar o responsável principal.';
-        }
         // Validate lengths before inserting, consistently across SQLite and MySQL.
         foreach (['child', 'guardian', 'housing'] as $group) {
             foreach ($data[$group] as $key => $value) {
@@ -55,13 +52,15 @@ class ValidadorFicha
         }
     }
 
-    public function verificarDuplicidade(array $child): array
+    public function verificarDuplicidade(array $child, bool $provisional = false): array
     {
         $conflicts = [];
         // Normalize existing records too: legacy documents contain punctuation.
-        foreach (Crianca::select('id', 'nome', 'cpf', 'rg', 'data_nascimento')->cursor() as $existing) {
+        foreach (Crianca::select('id', 'nome', 'cpf', 'rg', 'data_nascimento', 'dados_importacao')->cursor() as $existing) {
+            $existingBirth = $existing->data_nascimento->format('Y-m-d');
+            $existingProvisional = ($existing->dados_importacao['nascimento_provisorio'] ?? null) === $existingBirth;
             $sameIdentity = NormalizadorFicha::nome($existing->nome) === NormalizadorFicha::nome($child['nome'])
-                && $existing->data_nascimento->format('Y-m-d') === $child['data_nascimento'];
+                && ($provisional || $existingProvisional || $existingBirth === $child['data_nascimento']);
             if ($sameIdentity) {
                 throw ValidationException::withMessages(['arquivo' => "1.Matrícula!B4/F5/B9: criança já cadastrada: #{$existing->id} — {$existing->nome}. Consulte o histórico desse cadastro."]);
             }

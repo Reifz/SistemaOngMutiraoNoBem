@@ -45,6 +45,15 @@ class ApresentadorAvisos
             if (! is_string($aviso)) {
                 continue;
             }
+            if (preg_match('/: (child|guardian|housing|family|parents|contacts|answers)\.(?:\d+\.)?([a-z_]+) — (.+) Valor adotado: (.+)\.$/u', $aviso, $recovery)) {
+                $group = match ($recovery[1]) {
+                    'child' => 'Dados da criança', 'guardian', 'parents' => 'Responsável',
+                    'housing' => 'Moradia', 'family' => 'Pessoas que moram com a criança',
+                    'contacts' => 'Contatos', 'answers' => 'Saúde, desenvolvimento e convivência',
+                };
+                $grupos[$group][] = (self::CAMPOS[$recovery[2]] ?? 'Informação da ficha').' — '.$recovery[3].' Valor adotado: '.$recovery[4];
+                continue;
+            }
             if (str_contains($aviso, 'preservado')) {
                 $grupos['Sobre a ficha original'][] = 'As observações e os acompanhamentos continuam disponíveis no arquivo original';
 

@@ -26,6 +26,7 @@ class MapeadorFicha
 
     private function dataRevisavel(mixed $value, int $calendar, string $origin): ?string
     {
+        $this->originals[$this->campo] ??= ['origem' => $origin, 'original' => $value];
         try {
             return NormalizadorFicha::data($value, $calendar);
         } catch (\InvalidArgumentException $e) {
@@ -131,7 +132,11 @@ class MapeadorFicha
                 if (str_starts_with($key, 'data_')) {
                     $value = $this->dataRevisavel($value, $book->getExcelCalendar(), $origin);
                 } elseif (in_array($key, ['cpf', 'cep'])) {
-                    $value = NormalizadorFicha::documento($value, $key === 'cpf' ? 11 : 8);
+                    $document = NormalizadorFicha::documento($value, $key === 'cpf' ? null : 8);
+                    if ($value !== null && $document === null) {
+                        $this->duvida($origin, $value, null, strtoupper($key).' sem dígitos reconhecíveis.');
+                    }
+                    $value = $document;
                 } elseif (str_starts_with($key, 'numero_')) {
                     try {
                         $value = NormalizadorFicha::inteiro($value);
@@ -212,9 +217,13 @@ class MapeadorFicha
             preg_match('/[+\d][\d\s().-]{6,}/u', $text, $phone);
             $number = NormalizadorFicha::documento($phone[0] ?? null);
             if (! $number || strlen($number) < 8 || strlen($number) > 15) {
-                throw ValidationException::withMessages(['arquivo' => $m->origem($range).': telefone inválido.']);
+                $this->campo = 'contacts.'.count($contacts).'.numero';
+                $this->duvida($m->origem($range), $text, null, 'Telefone inválido.');
+                $contacts[] = ['tipo' => $type, 'numero' => null, 'pessoa_contato' => null];
+                continue;
             }
             $contacts[] = ['tipo' => $type, 'numero' => $number, 'pessoa_contato' => trim(str_replace($phone[0], '', $text)) ?: ($type === 'Recado' ? $m->resposta('G19:V19') : null)];
+            $this->originals['contacts.'.array_key_last($contacts).'.pessoa_contato'] = ['origem' => $m->origem($range), 'original' => $text];
         }
         $guardian['email'] = null; // No email field exists in this template.
         $guardian['telefone'] = $contacts[0]['numero'] ?? null;
@@ -256,6 +265,13 @@ class MapeadorFicha
                 $study = $this->duvida($m->origem('N'.$row), $m->valor('N'.$row), NormalizadorFicha::nome($m->valor('N'.$row)) === 'CRECHE' ? true : null, 'Resposta diferente de SIM/NÃO.', 'boolean');
             }
             $family[] = ['nome' => $name, 'data_nascimento' => $birth, 'grau_parentesco' => $m->valor('L'.$row), 'grau_instrucao' => $m->valor('M'.$row), 'estuda' => $study, 'inserido_cca' => $this->simNaoTexto($m->valor('O'.$row)), 'profissao' => $m->texto("P{$row}:R{$row}"), 'renda' => $income, 'fatores_risco' => $m->texto("U{$row}:V{$row}")];
+            foreach (['nome' => "C{$row}:I{$row}", 'grau_parentesco' => 'L'.$row, 'grau_instrucao' => 'M'.$row, 'profissao' => "P{$row}:R{$row}", 'fatores_risco' => "U{$row}:V{$row}"] as $key => $range) {
+                $this->originals["family.{$index}.{$key}"] = ['origem' => $m->origem($range), 'original' => $m->texto($range)];
+            }
+            if ($m->valor('O'.$row) !== null && $family[$index]['inserido_cca'] === null) {
+                $this->campo = "family.{$index}.inserido_cca";
+                $this->duvida($m->origem('O'.$row), $m->valor('O'.$row), null, 'Resposta diferente de SIM/NÃO.', 'boolean');
+            }
             $this->campo = "family.{$index}.idade";
             $family[array_key_last($family)]['idade'] = $this->idade($m->valor('K'.$row), $m->origem('K'.$row));
             foreach (['data_nascimento' => 'J', 'grau_parentesco' => 'L', 'grau_instrucao' => 'M', 'estuda' => 'N', 'inserido_cca' => 'O', 'profissao' => 'P', 'renda' => 'S', 'fatores_risco' => 'U'] as $key => $col) {
@@ -280,12 +296,17 @@ class MapeadorFicha
             $this->campo = "parents.{$index}.data_nascimento";
             $birth = $this->dataRevisavel($m->resposta($birthRange), $book->getExcelCalendar(), $m->origem($birthRange));
             $parent = ['nome' => $name, 'data_nascimento' => $birth, 'parentesco' => $kinship, 'profissao' => $m->resposta($jobRange), 'desempregado' => $m->opcoes($unemployedRange) ? true : null];
+            foreach (['nome' => $nameRange, 'profissao' => $jobRange] as $key => $range) {
+                $this->originals["parents.{$index}.{$key}"] = ['origem' => $m->origem($range), 'original' => $m->resposta($range)];
+            }
             $ageRange = $kinship === 'MAE' ? 'B11:F11' : 'K11:N11';
             $this->campo = "parents.{$index}.idade";
             $parent['idade'] = $this->idade($m->resposta($ageRange), $m->origem($ageRange));
-            if (! $omitted && NormalizadorFicha::nome($name) === NormalizadorFicha::nome($guardian['nome']) && $birth === $guardian['data_nascimento']) {
+            if (! $omitted && $birth && $birth >= '1000-01-01' && $birth <= now('America/Sao_Paulo')->toDateString()
+                && NormalizadorFicha::nome($name) === NormalizadorFicha::nome($guardian['nome']) && $birth === $guardian['data_nascimento']) {
                 $guardian['profissao'] = $parent['profissao'];
                 $guardian['desempregado'] = $parent['desempregado'];
+                $this->originals['guardian.profissao'] = $this->originals["parents.{$index}.profissao"];
                 foreach ($this->issues as &$issue) {
                     if (str_starts_with($issue['campo'], "parents.{$index}.")) {
                         $issue['campo'] = str_replace("parents.{$index}.", 'guardian.', $issue['campo']);
@@ -306,7 +327,7 @@ class MapeadorFicha
                     $complement = trim($other[1], " :\t\n\r\0\x0B()");
                     $answers[$key.'_outros'] = $complement;
                     $option = $key === 'responsavel_rotina' ? 'outros' : 'outro';
-                    if (! str_contains($value ?? '', $option)) {
+                    if (! str_contains($value ?? '', $option) && ! in_array($this->campo, array_column($this->issues, 'campo'))) {
                         $suggestion = $value ? $value.', '.$option : $option;
                         $value = $this->duvida($a->origem($range), $text, $suggestion, 'Outros preenchido sem marcação.', 'choice', [$suggestion]);
                     }
@@ -361,15 +382,6 @@ class MapeadorFicha
                 }
             }
         }
-        if (! $guardian['cpf'] && ! $guardian['data_nascimento']) {
-            foreach (['cpf', 'data_nascimento'] as $field) {
-                $this->campo = 'guardian.'.$field;
-                if (! in_array($this->campo, array_column($this->issues, 'campo'))) {
-                    $source = $this->originals[$this->campo];
-                    $this->duvida($source['origem'], $source['original'], null, 'Informe CPF ou nascimento para identificar o responsável principal.', $field === 'cpf' ? 'cpf' : 'date');
-                }
-            }
-        }
         $issues = $this->issues;
         $originals = $this->originals;
         return compact('child', 'guardian', 'housing', 'contacts', 'family', 'parents', 'answers', 'metadata', 'warnings', 'issues', 'originals');
@@ -377,6 +389,7 @@ class MapeadorFicha
 
     private function opcao(CelulasFicha $sheet, string $range, array $options, bool $multipla = false): ?string
     {
+        $this->originals[$this->campo] ??= ['origem' => $sheet->origem($range), 'original' => $sheet->texto($range)];
         $found = [];
         $unrecognized = false;
         $selectedOptions = $sheet->opcoes($range);
@@ -441,6 +454,7 @@ class MapeadorFicha
 
     private function idade(mixed $value, string $origin): ?int
     {
+        $this->originals[$this->campo] ??= ['origem' => $origin, 'original' => $value];
         try {
             return NormalizadorFicha::inteiro($value, 999);
         } catch (\InvalidArgumentException $e) {
@@ -458,6 +472,11 @@ class MapeadorFicha
             return trim($text) ?: null;
         }
         $selected = $sheet->opcoes($range);
+        $yes = array_filter($selected, fn ($value) => preg_match('/^SIM\b/u', NormalizadorFicha::nome($value)));
+        $no = array_filter($selected, fn ($value) => preg_match('/^NAO\b/u', NormalizadorFicha::nome($value)));
+        if ($yes && $no) {
+            return $this->duvida($sheet->origem($range), $text, null, 'Sim e Não marcados simultaneamente.');
+        }
         // Remove only fixed option cells, preserving negatives inside typed explanations.
         $parts = [];
         foreach ($sheet->partes($range) as $part) {

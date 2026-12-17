@@ -3,6 +3,9 @@
     <p class="my-3">Arquivo: {{ $relatorio['arquivo'] }}. Confirmado em {{ $relatorio['data'] }} pelo administrador #{{ $relatorio['usuario_id'] }}.</p>
     <p>{{ $relatorio['anamnese_pendente'] ? 'Anamnese importada como pendente.' : 'Anamnese concluída na importação.' }}</p>
     <p>Este relatório preserva as decisões da importação e não é alterado por edições posteriores.</p>
+    @if(!empty($relatorio['nascimento_provisorio']))
+        <p class="bg-yellow-50 border rounded p-3 my-3">Nascimento provisório na importação: {{ $relatorio['nascimento_provisorio'] }}. A data atual de São Paulo foi usada porque o nascimento não estava disponível ou era inválido. Confira e corrija no cadastro.</p>
+    @endif
     @if(!empty($relatorio['conflitos_documentos']))
         <div class="bg-yellow-50 border rounded p-3 my-3">
             <p class="font-bold">Documentos omitidos no momento da importação</p>

@@ -13,7 +13,6 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 class ImportadorCrianca
 {
@@ -29,7 +28,7 @@ class ImportadorCrianca
             $child = DB::transaction(function () use ($data, $report, $destination, $file, $year, $period, $admin, &$path, $start) {
                 // A common lock serializes imports across school years before checking identity.
                 AnoLetivo::orderBy('id')->lockForUpdate()->firstOrFail();
-                $conflicts = $this->validator->verificarDuplicidade($data['child']);
+                $conflicts = $this->validator->verificarDuplicidade($data['child'], ! empty($data['nascimento_provisorio']));
                 $report['conflitos_documentos'] = $conflicts;
                 foreach ($conflicts as $field => $conflict) {
                     $data['child'][$field] = null;
@@ -37,8 +36,7 @@ class ImportadorCrianca
                     $matches = implode(', ', array_map(fn ($record) => '#'.$record['id'].' — '.$record['nome'], $conflict['cadastros']));
                     $data['warnings'][] = strtoupper($field)." da criança não foi preenchido na importação porque coincide com {$matches}. O original foi preservado no relatório para conferência e correção manual.";
                 }
-                $report['avisos'] = $data['warnings'];
-                $guardian = $this->responsavel($data['guardian']);
+                $guardian = $this->responsavel($data['guardian'], $data['warnings']);
                 $report['adotados']['guardian'] = $this->dadosResponsavel($guardian, $data['guardian']);
                 if (! $guardian->wasRecentlyCreated) {
                     $report['adotados']['contacts'] = $guardian->contatos->map(fn ($contact) => $contact->only(['tipo', 'numero', 'pessoa_contato']))->all();
@@ -56,12 +54,13 @@ class ImportadorCrianca
                 ]);
                 $child->responsaveis()->attach($guardian->id, ['parentesco' => $data['guardian']['parentesco'], 'principal' => true]);
                 foreach ($data['parents'] as $index => $parentData) {
-                    $parent = $this->responsavel($parentData);
+                    $parent = $this->responsavel($parentData, $data['warnings']);
                     $report['adotados']['parents'][$index] = $this->dadosResponsavel($parent, $parentData);
                     if (! $child->responsaveis()->where('responsaveis.id', $parent->id)->exists()) {
                         $child->responsaveis()->attach($parent->id, ['parentesco' => $parentData['parentesco'], 'principal' => false]);
                     }
                 }
+                $report['avisos'] = $data['warnings'];
                 $child->update(['dados_importacao' => $report]);
                 // Existing guardians are reused without changing their contacts or other data.
                 if ($guardian->wasRecentlyCreated) {
@@ -97,14 +96,20 @@ class ImportadorCrianca
         return ['crianca' => $child, 'avisos' => $child->dados_importacao['avisos']];
     }
 
-    private function responsavel(array $data): Responsavel
+    private function responsavel(array $data, array &$warnings): Responsavel
     {
         $cpf = $data['cpf'] ?? null;
         $birth = $data['data_nascimento'] ?? null;
         $matches = [];
+        if (str_starts_with($data['nome'], 'NAO_INFORMADO_CRIANCA_')) {
+            return Responsavel::create($data + ['email' => null, 'telefone' => null, 'consentimento_lgpd' => null]);
+        }
         foreach (Responsavel::cursor() as $existing) {
+            if (str_starts_with($existing->nome, 'NAO_INFORMADO_CRIANCA_')) {
+                continue;
+            }
             if ($cpf) {
-                $match = NormalizadorFicha::documento($existing->cpf, 11) === $cpf;
+                $match = NormalizadorFicha::documento($existing->cpf) === $cpf;
             } else {
                 $match = $birth && $existing->data_nascimento?->format('Y-m-d') === $birth
                     && NormalizadorFicha::nome($existing->nome) === NormalizadorFicha::nome($data['nome']);
@@ -114,7 +119,8 @@ class ImportadorCrianca
             }
         }
         if (count($matches) > 1) {
-            throw ValidationException::withMessages(['arquivo' => '1.Matrícula!B39/L42: mais de um responsável coincide com a identificação. Revise os cadastros existentes.']);
+            $warnings[] = '1.Matrícula!B39/L42: mais de um responsável coincide com a identificação. Criado cadastro separado para conferência; cadastros existentes preservados.';
+            $matches = [];
         }
 
         return $matches[0] ?? Responsavel::create($data + ['email' => null, 'telefone' => null, 'consentimento_lgpd' => null]);
