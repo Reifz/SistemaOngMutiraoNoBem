@@ -1,3 +1,10 @@
+## [1.6.2](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.6.1...v1.6.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* recuperar dados existentes no formulario de rematricula ([449a6e1](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/449a6e14b2746a92e8e735f4dddd202158b0d258))
+
 ## [1.6.1](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.6.0...v1.6.1) (2026-12-17)
 
 
