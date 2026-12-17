@@ -1,3 +1,10 @@
+## [1.5.4](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.3...v1.5.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* permite importar criancas com documentos conflitantes para correcao posterior ([8738093](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/8738093dccd7d9c6703bf1f3aea2bb69f43909c4))
+
 ## [1.5.3](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.2...v1.5.3) (2026-12-17)
 
 
