@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.4...v1.6.0) (2026-12-17)
+
+
+### Features
+
+* importar fichas Excel em sequencia com resultados individuais ([890dbae](https://github.com/Reifz/SistemaOngMutiraoNoBem/commit/890dbaef32f33d02427839c887155434f68a9c02))
+
 ## [1.5.4](https://github.com/Reifz/SistemaOngMutiraoNoBem/compare/v1.5.3...v1.5.4) (2026-12-17)
 
 
