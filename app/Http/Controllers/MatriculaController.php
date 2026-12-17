@@ -142,11 +142,12 @@ class MatriculaController extends Controller
      */
     public function formulario($id)
     {
-        $crianca = Crianca::with('responsavel')->findOrFail($id);
+        $crianca = Crianca::with(['responsavel.contatos', 'responsaveis', 'moradia', 'familiares'])->findOrFail($id);
         if ($crianca->status !== "PENDENTE_MATRICULA" && $crianca->status !== "PENDENTE_REMATRICULA_MATRICULA") {
             return redirect()->route("matricula.edit", $id);
         }
-        return view("matricula.formulario", compact("crianca"));
+        return view($crianca->status === 'PENDENTE_REMATRICULA_MATRICULA'
+            ? 'matricula.rematricula' : 'matricula.formulario', compact('crianca'));
     }
 
     /**
@@ -157,7 +158,7 @@ class MatriculaController extends Controller
         $this->validateAttachments($request);
         DB::beginTransaction();
         try {
-            $crianca = Crianca::with('responsavel')->findOrFail($id);
+            $crianca = Crianca::with(['responsavel.contatos', 'responsaveis', 'moradia', 'familiares'])->findOrFail($id);
 
             $proximoStatus = ($crianca->status === 'PENDENTE_REMATRICULA_MATRICULA') 
                 ? 'PENDENTE_REMATRICULA_ANAMNESE' 
@@ -184,7 +185,7 @@ class MatriculaController extends Controller
                 'certidao_livro' => $request->crianca_certidao_livro,
                 'cpf' => $request->crianca_cpf,
                 'rg' => $request->crianca_rg,
-                'possui_deficiencia' => $request->has('crianca_possui_deficiencia'),
+                'possui_deficiencia' => $this->nullableBoolean($request->crianca_possui_deficiencia),
                 'naturalidade' => $request->crianca_naturalidade,
                 'status' => $proximoStatus,
             ]);
@@ -206,17 +207,17 @@ class MatriculaController extends Controller
             }
 
             if ($request->mae_nome) {
-                $mae = Responsavel::updateOrCreate(
-                    ['nome' => $request->mae_nome], 
-                    [
-                        'email' => 'mae_' . uniqid() . '@multiraobem.org.br', // Email fictício para satisfazer restrição DB
-                        'telefone' => '0000000000', // Telefone fictício
+                $mae = $crianca->responsaveis->firstWhere('pivot.parentesco', 'MAE');
+                if (!$mae) {
+                    $mae = new Responsavel(['email' => 'mae_' . uniqid() . '@multiraobem.org.br', 'telefone' => '0000000000']);
+                }
+                $mae->fill(['nome' => $request->mae_nome,
                         'idade' => $request->mae_idade,
                         'data_nascimento' => $request->mae_data_nascimento,
                         'profissao' => $request->mae_profissao,
-                        'desempregado' => $request->mae_desempregada == '1',
-                    ]
-                );
+                        'desempregado' => $this->nullableBoolean($request->mae_desempregada),
+                    ]);
+                $mae->save();
                 CriancaResponsavel::updateOrCreate(
                     ['crianca_id' => $crianca->id, 'parentesco' => 'MAE'],
                     ['responsavel_id' => $mae->id, 'principal' => false]
@@ -224,17 +225,17 @@ class MatriculaController extends Controller
             }
 
             if ($request->pai_nome) {
-                $pai = Responsavel::updateOrCreate(
-                    ['nome' => $request->pai_nome],
-                    [
-                        'email' => 'pai_' . uniqid() . '@multiraobem.org.br', // Email fictício
-                        'telefone' => '0000000000', // Telefone fictício
+                $pai = $crianca->responsaveis->firstWhere('pivot.parentesco', 'PAI');
+                if (!$pai) {
+                    $pai = new Responsavel(['email' => 'pai_' . uniqid() . '@multiraobem.org.br', 'telefone' => '0000000000']);
+                }
+                $pai->fill(['nome' => $request->pai_nome,
                         'idade' => $request->pai_idade,
                         'data_nascimento' => $request->pai_data_nascimento,
                         'profissao' => $request->pai_profissao,
-                        'desempregado' => $request->pai_desempregado == '1',
-                    ]
-                );
+                        'desempregado' => $this->nullableBoolean($request->pai_desempregado),
+                    ]);
+                $pai->save();
                 CriancaResponsavel::updateOrCreate(
                     ['crianca_id' => $crianca->id, 'parentesco' => 'PAI'],
                     ['responsavel_id' => $pai->id, 'principal' => false]
@@ -251,9 +252,9 @@ class MatriculaController extends Controller
                 'grau_instrucao' => $request->responsavel_grau_instrucao,
                 'cpf' => $request->responsavel_cpf,
                 'rg' => $request->responsavel_rg,
-                'tem_cadastro_unico' => $request->has('responsavel_tem_cadastro_unico'),
-                'recebe_transferencia_renda' => $request->has('responsavel_recebe_transferencia_renda'),
-                'recebe_bpc' => $request->has('responsavel_recebe_bpc'),
+                'tem_cadastro_unico' => $this->nullableBoolean($request->responsavel_tem_cadastro_unico),
+                'recebe_transferencia_renda' => $this->nullableBoolean($request->responsavel_recebe_transferencia_renda),
+                'recebe_bpc' => $this->nullableBoolean($request->responsavel_recebe_bpc),
             ]);
 
             CriancaResponsavel::updateOrCreate(
@@ -261,21 +262,29 @@ class MatriculaController extends Controller
                 ['parentesco' => $request->responsavel_parentesco, 'principal' => true]
             );
 
-            $tiposContatos = [
-                'contato_celular' => 'CELULAR',
-                'contato_residencia' => 'RESIDENCIA',
-                'contato_trabalho' => 'TRABALHO',
-                'contato_outro_1' => 'OUTRO',
-                'contato_outro_2' => 'OUTRO',
-                'contato_recado' => 'RECADO'
-            ];
+            if ($request->hasAny(['contato_celular', 'contato_residencia', 'contato_trabalho'])) {
+                $contatosAnteriores = $responsavelPrincipal->contatos()->get();
+                $responsavelPrincipal->contatos()->delete();
+                $tiposContatos = [
+                    'contato_celular' => 'CELULAR',
+                    'contato_residencia' => 'RESIDENCIA',
+                    'contato_trabalho' => 'TRABALHO',
+                    'contato_outro_1' => 'OUTRO',
+                    'contato_outro_2' => 'OUTRO',
+                    'contato_recado' => 'RECADO'
+                ];
 
-            foreach ($tiposContatos as $input => $tipo) {
-                if ($request->has($input) && $request->$input) {
-                    Contato::updateOrCreate(
-                        ['responsavel_id' => $responsavelPrincipal->id, 'tipo' => $tipo, 'numero' => $request->$input],
-                        ['pessoa_contato' => ($input == 'contato_recado' || $input == 'contato_pessoa_nome') ? $request->contato_pessoa_nome : null]
-                    );
+                foreach ($tiposContatos as $input => $tipo) {
+                    if ($request->has($input) && $request->$input) {
+                        Contato::create([
+                            'responsavel_id' => $responsavelPrincipal->id,
+                            'tipo' => $tipo,
+                            'numero' => $request->$input,
+                            'pessoa_contato' => $input === 'contato_recado'
+                                ? $request->contato_pessoa_nome
+                                : $contatosAnteriores->first(fn ($contato) => $contato->tipo === $tipo && $contato->numero === $request->$input)?->pessoa_contato
+                        ]);
+                    }
                 }
             }
 
@@ -294,6 +303,9 @@ class MatriculaController extends Controller
                 ]
             );
 
+            if ($request->has('familiares_presentes') || $request->has('familiares')) {
+                $crianca->familiares()->delete();
+            }
             if ($request->has('familiares') && is_array($request->familiares)) {
                 foreach ($request->familiares as $fData) {
                     if (!empty($fData['nome'])) {
@@ -303,10 +315,10 @@ class MatriculaController extends Controller
                             'data_nascimento' => $fData['data_nascimento'],
                             'grau_parentesco' => $fData['parentesco'],
                             'grau_instrucao' => $fData['grau_instrucao'],
-                            'estuda' => ($fData['estuda'] ?? '0') == '1',
-                            'inserido_cca' => ($fData['inserido_cca'] ?? '0') == '1',
+                            'estuda' => $this->nullableBoolean($fData['estuda'] ?? null),
+                            'inserido_cca' => $this->nullableBoolean($fData['inserido_cca'] ?? null),
                             'profissao' => $fData['profissao'],
-                            'renda' => $fData['renda'] ?? 0,
+                            'renda' => $fData['renda'] ?? null,
                             'fatores_risco' => $fData['fatores_risco'],
                         ]);
                     }
@@ -524,17 +536,17 @@ class MatriculaController extends Controller
             }
 
             if ($request->mae_nome) {
-                $mae = Responsavel::updateOrCreate(
-                    ['nome' => $request->mae_nome],
-                    [
-                        'email' => 'mae_' . uniqid() . '@multiraobem.org.br', // Email fictício
-                        'telefone' => '0000000000', // Telefone fictício
+                $mae = $crianca->responsaveis->firstWhere('pivot.parentesco', 'MAE');
+                if (!$mae) {
+                    $mae = new Responsavel(['email' => 'mae_' . uniqid() . '@multiraobem.org.br', 'telefone' => '0000000000']);
+                }
+                $mae->fill(['nome' => $request->mae_nome,
                         'idade' => $request->mae_idade,
                         'data_nascimento' => $request->mae_data_nascimento,
                         'profissao' => $request->mae_profissao,
                         'desempregado' => $this->nullableBoolean($request->mae_desempregada),
-                    ]
-                );
+                    ]);
+                $mae->save();
                 CriancaResponsavel::updateOrCreate(
                     ['crianca_id' => $crianca->id, 'parentesco' => 'MAE'],
                     ['responsavel_id' => $mae->id, 'principal' => false]
@@ -542,17 +554,17 @@ class MatriculaController extends Controller
             }
 
             if ($request->pai_nome) {
-                $pai = Responsavel::updateOrCreate(
-                    ['nome' => $request->pai_nome],
-                    [
-                        'email' => 'pai_' . uniqid() . '@multiraobem.org.br', // Email fictício
-                        'telefone' => '0000000000', // Telefone fictício
+                $pai = $crianca->responsaveis->firstWhere('pivot.parentesco', 'PAI');
+                if (!$pai) {
+                    $pai = new Responsavel(['email' => 'pai_' . uniqid() . '@multiraobem.org.br', 'telefone' => '0000000000']);
+                }
+                $pai->fill(['nome' => $request->pai_nome,
                         'idade' => $request->pai_idade,
                         'data_nascimento' => $request->pai_data_nascimento,
                         'profissao' => $request->pai_profissao,
                         'desempregado' => $this->nullableBoolean($request->pai_desempregado),
-                    ]
-                );
+                    ]);
+                $pai->save();
                 CriancaResponsavel::updateOrCreate(
                     ['crianca_id' => $crianca->id, 'parentesco' => 'PAI'],
                     ['responsavel_id' => $pai->id, 'principal' => false]
