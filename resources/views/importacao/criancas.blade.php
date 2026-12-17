@@ -39,7 +39,7 @@
                     </div>
                 @endif
             @endif
-            <form method="POST" action="{{ route('importacao.criancas.store') }}" enctype="multipart/form-data" class="space-y-6">
+            <form data-importacao-lote method="POST" action="{{ route('importacao.criancas.store') }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 <div class="grid grid-cols-1 gap-6">
                 <div>
@@ -60,15 +60,14 @@
                 </div>
                 <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
                     <label for="arquivo" class="block text-xs font-bold text-multirao-roxo uppercase mb-2">Ficha da criança</label>
-                    <input id="arquivo" type="file" name="arquivo" accept=".xlsx" required aria-describedby="arquivo-ajuda" class="block w-full text-sm">
-                    <p id="arquivo-ajuda" class="mt-2 text-sm text-gray-500">Uma ficha por vez, em Excel (.xlsx), de até 5 MB.</p>
+                    <input id="arquivo" type="file" name="arquivo" accept=".xlsx" multiple required aria-describedby="arquivo-ajuda" class="block w-full text-sm">
+                    <p id="arquivo-ajuda" class="mt-2 text-sm text-gray-500">Selecione uma ou várias fichas Excel (.xlsx), de até 5 MB por arquivo. Todas usarão o mesmo ano letivo e período. Mantenha esta página aberta. O lote não será retomado após fechar ou recarregar a página.</p>
                 </div>
                 <div class="flex items-center justify-end mt-8 pt-6 border-t action-group">
-                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Importar ficha</button>
+                    <button class="bg-multirao-roxo text-white font-bold py-3 px-8 rounded-md shadow hover:bg-opacity-90 transition uppercase text-sm" type="submit">Importar fichas</button>
                 </div>
             </form>
             </div>
         </div>
     </div>
-    <x-file-selection-feedback />
 </x-app-layout>

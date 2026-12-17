@@ -16,6 +16,9 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check() || !auth()->user()->ativo || !auth()->user()->isAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Acesso restrito a administradores ativos. Entre novamente com uma conta autorizada.'], 403);
+            }
             return redirect()->route('home')->with('error', 'Acesso restrito a administradores.');
         }
 

@@ -28,13 +28,29 @@ class ImportacaoCriancaController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'A importação falhou e nenhum cadastro foi gravado. Tente novamente ou contate o administrador.'], 500);
+            }
+
             return back()->withInput($request->only('ano_letivo_id', 'periodo'))->withErrors(['arquivo' => 'A importação falhou e nenhum cadastro foi gravado. Tente novamente ou contate o administrador.']);
         }
 
-        return redirect()->route('importacao.criancas.index')->with('importacao', [
+        $feedback = [
             'id' => $result['crianca']->id, 'nome' => $result['crianca']->nome, 'avisos' => $result['avisos'],
             'anamnese_pendente' => $result['crianca']->dados_importacao['anamnese_pendente'] ?? false,
             'conflitos_documentos' => $result['crianca']->dados_importacao['conflitos_documentos'] ?? [],
-        ]);
+        ];
+
+        if ($request->expectsJson()) {
+            return response()->json($feedback + [
+                'avisos_agrupados' => \App\Services\Importacao\ApresentadorAvisos::agrupar($result['avisos']),
+                'links' => [
+                    'editar' => route('matricula.edit', $feedback['id']),
+                    'historico' => route('matricula.historico', $feedback['id']),
+                ],
+            ]);
+        }
+
+        return redirect()->route('importacao.criancas.index')->with('importacao', $feedback);
     }
 }

@@ -1,4 +1,5 @@
 import './bootstrap';
+import './importacao-lote';
 
 import Alpine from 'alpinejs';
 
