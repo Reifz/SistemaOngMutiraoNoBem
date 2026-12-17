@@ -28,8 +28,7 @@ class SetActiveYearCommand extends Command
             AnoLetivo::where('status_ativo', true)->update(['status_ativo' => false]);
             
             // Ativa o selecionado
-            $ano->status_ativo = true;
-            $ano->save();
+            AnoLetivo::whereKey($ano->id)->update(['status_ativo' => true]);
 
             // Sincronização Global
             $this->info("Sincronizando dados para o ano " . $ano->ano . "...");

@@ -12,6 +12,17 @@
                     </a>
                 </div>
 
+                @if ($errors->any())
+                    <div role="alert" class="mb-6 text-red-700">
+                        <p>Confira os campos abaixo:</p>
+                        <ul class="list-disc pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <form action="{{ route('turmas.update', $turma->id) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -34,17 +45,17 @@
 
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Capacidade Máxima (Alunos)</label>
-                            <input type="number" name="capacidade" value="{{ $turma->capacidade }}" min="1" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
+                            <input type="number" name="capacidade" value="{{ old('capacidade', $turma->capacidade) }}" min="1" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo" required>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Idade Mínima (Anos)</label>
-                            <input type="number" name="idade_minima" value="{{ $turma->idade_minima }}" min="0" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
+                            <input type="number" name="idade_minima" value="{{ old('idade_minima', $turma->idade_minima) }}" min="0" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-multirao-roxo uppercase mb-1">Idade Máxima (Anos)</label>
-                            <input type="number" name="idade_maxima" value="{{ $turma->idade_maxima }}" min="0" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
+                            <input type="number" name="idade_maxima" value="{{ old('idade_maxima', $turma->idade_maxima) }}" min="0" class="w-full border-gray-300 rounded-md shadow-sm focus:border-multirao-roxo focus:ring-multirao-roxo">
                         </div>
 
                         <div class="md:col-span-2">

@@ -6,6 +6,7 @@ use App\Models\Turma;
 use App\Models\Crianca;
 use App\Models\LogAuditoria;
 use App\Models\Matricula;
+use App\Http\Requests\TurmaRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -32,17 +33,8 @@ class TurmaController extends Controller
     /**
      * Salva uma nova turma.
      */
-    public function store(Request $request)
+    public function store(TurmaRequest $request)
     {
-        $request->validate([
-            'nome' => 'required|string|max:255',
-            'turno' => 'required|string',
-            'capacidade' => 'required|integer|min:1',
-            'idade_minima' => 'nullable|integer|min:0',
-            'idade_maxima' => 'nullable|integer|min:0',
-            'ativa' => 'boolean',
-        ]);
-
         $turma = Turma::create($request->all());
 
         LogAuditoria::create([
@@ -181,17 +173,8 @@ class TurmaController extends Controller
     /**
      * Atualiza os dados de uma turma.
      */
-    public function update(Request $request, $id)
+    public function update(TurmaRequest $request, $id)
     {
-        $request->validate([
-            'nome' => 'required|string|max:255',
-            'turno' => 'required|string',
-            'capacidade' => 'required|integer|min:1',
-            'idade_minima' => 'nullable|integer|min:0',
-            'idade_maxima' => 'nullable|integer|min:0',
-            'ativa' => 'boolean',
-        ]);
-
         $turma = Turma::findOrFail($id);
         $turma->update($request->all());
 
