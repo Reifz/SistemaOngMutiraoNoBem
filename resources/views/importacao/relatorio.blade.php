@@ -3,6 +3,19 @@
     <p class="my-3">Arquivo: {{ $relatorio['arquivo'] }}. Confirmado em {{ $relatorio['data'] }} pelo administrador #{{ $relatorio['usuario_id'] }}.</p>
     <p>{{ $relatorio['anamnese_pendente'] ? 'Anamnese importada como pendente.' : 'Anamnese concluída na importação.' }}</p>
     <p>Este relatório preserva as decisões da importação e não é alterado por edições posteriores.</p>
+    @if(!empty($relatorio['conflitos_documentos']))
+        <div class="bg-yellow-50 border rounded p-3 my-3">
+            <p class="font-bold">Documentos omitidos no momento da importação</p>
+            <p>Este registro é histórico e não indica se o documento já foi corrigido no cadastro.</p>
+            @foreach ($relatorio['conflitos_documentos'] as $campo => $conflito)
+                <p>{{ strtoupper($campo) }} original: {{ $conflito['original'] }}. Campo importado vazio por coincidência com:
+                    @foreach ($conflito['cadastros'] as $cadastro)
+                        #{{ $cadastro['id'] }} — {{ $cadastro['nome'] }}{{ $loop->last ? '.' : ';' }}
+                    @endforeach
+                </p>
+            @endforeach
+        </div>
+    @endif
     @foreach ($relatorio['decisoes'] as $decision)
         <div class="border rounded p-3 my-3 break-words">
             <p class="font-bold">{{ \App\Services\Importacao\CamposRevisao::rotulo($decision['campo']) }} — {{ $decision['origem'] }}</p>

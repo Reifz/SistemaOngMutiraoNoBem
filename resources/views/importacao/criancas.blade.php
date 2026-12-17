@@ -17,6 +17,13 @@
                     <p>{{ $result['nome'] }}: matrícula registrada; {{ !empty($result['anamnese_pendente']) ? 'anamnese pendente. A criança aguardará o preenchimento da anamnese.' : 'anamnese concluída.' }}</p>
                     <a class="underline" href="{{ route('matricula.historico', $result['id']) }}">Ver cadastro e histórico</a>
                 </div>
+                @if(!empty($result['conflitos_documentos']))
+                    <div role="alert" class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                        <p class="font-bold">Documentos precisam de conferência</p>
+                        <p>{{ implode(' e ', array_map('strtoupper', array_keys($result['conflitos_documentos']))) }} da criança ficaram vazios por coincidirem com outro cadastro. Os valores originais estão no relatório da importação.</p>
+                        <a class="underline" href="{{ route('matricula.edit', $result['id']) }}">Conferir e corrigir cadastro</a>
+                    </div>
+                @endif
                 @if(!empty($result['avisos']))
                     <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
                         <p class="font-bold text-gray-800">Algumas informações precisam de conferência</p>

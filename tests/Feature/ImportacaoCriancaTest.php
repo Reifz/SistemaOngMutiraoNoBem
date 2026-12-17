@@ -283,16 +283,93 @@ class ImportacaoCriancaTest extends TestCase
         $this->enviar(null, $year)->assertSessionHasErrors([
             'arquivo' => "1.Matrícula!B4/F5/B9: criança já cadastrada: #{$existing->id} — {$existing->nome}. Consulte o histórico desse cadastro.",
         ]);
-        $this->enviar(FichaExcelFactory::arquivo([
-            'B4' => 'Nome da Cça/Adol: Outra Criança',
-            'F5' => 'Data de Nascimento: 25/06/2018',
-        ]))->assertSessionHasErrors([
-            'arquivo' => "1.Matrícula!B9: revise o CPF da criança Outra Criança, pois esse mesmo CPF já aparece no cadastro da criança #{$existing->id} — {$existing->nome}. Confira o documento nas duas fichas e corrija a informação incorreta antes de importar novamente.",
-        ]);
         $this->enviar(FichaExcelFactory::arquivo(['B4' => 'Nome da Cça/Adol:  CRIANCA   FICTICIA SILVA ', 'B9' => 'CPF:']))->assertSessionHasErrors('arquivo');
         $this->assertDatabaseCount('criancas', 1);
         $this->assertDatabaseCount('matriculas', 1);
         $this->assertCount(1, Storage::disk('local')->files('importacoes/criancas'));
+    }
+
+    public function test_conflicting_child_documents_are_omitted_without_changing_existing_records(): void
+    {
+        $this->enviar()->assertSessionHasNoErrors();
+        $existing = Crianca::firstOrFail();
+        $existing->update(['cpf' => '012.345.678-90', 'rg' => '00.123-X']);
+        $original = $existing->getAttributes();
+        $guardian = $existing->responsavel->getAttributes();
+
+        $this->enviar(FichaExcelFactory::arquivo([
+            'B4' => 'Nome da Cça/Adol: Outra Criança',
+            'F5' => 'Data de Nascimento: 25/06/2018',
+            'G9' => 'RG: 00123x',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('importacao.conflitos_documentos.cpf');
+        $child = Crianca::latest('id')->firstOrFail();
+        $this->assertNull($child->cpf);
+        $this->assertNull($child->rg);
+        $this->assertSame($existing->responsavel_id, $child->responsavel_id);
+        $this->assertSame($original, $existing->fresh()->getAttributes());
+        $this->assertSame($guardian, $existing->responsavel->fresh()->getAttributes());
+        $report = $child->dados_importacao;
+        $this->assertSame('01234567890', $report['conflitos_documentos']['cpf']['original']);
+        $this->assertSame($existing->id, $report['conflitos_documentos']['rg']['cadastros'][0]['id']);
+        $this->assertNull($report['adotados']['child']['cpf']);
+        $this->assertNull($report['adotados']['child']['rg']);
+        $this->assertSame($report['avisos'], session('importacao.avisos'));
+        $this->get(route('importacao.criancas.index'))->assertOk()
+            ->assertSee('Documentos precisam de conferência')->assertSee(route('matricula.edit', $child->id));
+        $this->view('importacao.relatorio', ['relatorio' => $report])
+            ->assertSee('Documentos omitidos no momento da importação')->assertSee('01234567890');
+
+        $child->update(['cpf' => '98765432100', 'rg' => 'CORRIGIDO']);
+        $this->assertSame($report, $child->fresh()->dados_importacao);
+    }
+
+    public function test_document_conflict_does_not_hide_an_existing_identity_later_in_the_scan(): void
+    {
+        $this->enviar()->assertSessionHasNoErrors();
+        $existing = Crianca::firstOrFail();
+        Crianca::create([
+            'nome' => 'Outra Criança', 'data_nascimento' => '2018-06-25',
+            'responsavel_id' => $existing->responsavel_id,
+        ]);
+        $this->enviar(FichaExcelFactory::arquivo([
+            'B4' => 'Nome da Cça/Adol: Outra Criança', 'F5' => 'Data de Nascimento: 25/06/2018',
+        ]))->assertSessionHasErrors('arquivo');
+        $this->assertDatabaseCount('criancas', 2);
+        $this->assertDatabaseCount('matriculas', 1);
+        $this->assertCount(1, Storage::disk('local')->files('importacoes/criancas'));
+    }
+
+    public function test_document_conflicts_are_independent_and_empty_documents_do_not_match(): void
+    {
+        $this->enviar()->assertSessionHasNoErrors();
+        $existing = Crianca::firstOrFail();
+        $existing->update(['rg' => '00.123-X']);
+        $validator = app(\App\Services\Importacao\ValidadorFicha::class);
+        $child = ['nome' => 'Outra Criança', 'data_nascimento' => '2018-06-25'];
+        $this->assertSame(['cpf'], array_keys($validator->verificarDuplicidade($child + ['cpf' => '01234567890', 'rg' => '00124X'])));
+        $this->assertSame(['rg'], array_keys($validator->verificarDuplicidade($child + ['cpf' => null, 'rg' => '00123x'])));
+        $this->assertSame([], $validator->verificarDuplicidade($child + ['cpf' => null, 'rg' => null]));
+        $this->assertSame([], $validator->verificarDuplicidade($child + ['cpf' => null, 'rg' => '0123X']));
+    }
+
+    public function test_failure_after_document_conflict_rolls_back_the_new_import(): void
+    {
+        $this->enviar()->assertSessionHasNoErrors();
+        $existing = Crianca::firstOrFail();
+        $original = $existing->getAttributes();
+        Anamnese::creating(fn () => throw new \RuntimeException('Falha depois do conflito'));
+        try {
+            $this->enviar(FichaExcelFactory::arquivo([
+                'B4' => 'Nome da Cça/Adol: Outra Criança', 'F5' => 'Data de Nascimento: 25/06/2018',
+            ]))->assertSessionHasErrors('arquivo');
+            $this->assertDatabaseCount('criancas', 1);
+            $this->assertDatabaseCount('matriculas', 1);
+            $this->assertDatabaseCount('anamnese', 1);
+            $this->assertCount(1, Storage::disk('local')->files('importacoes/criancas'));
+            $this->assertSame($original, $existing->fresh()->getAttributes());
+        } finally {
+            Anamnese::flushEventListeners();
+        }
     }
 
     public function test_missing_minimum_data_and_invalid_layout_are_rejected(): void

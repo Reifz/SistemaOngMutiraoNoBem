@@ -29,7 +29,15 @@ class ImportadorCrianca
             $child = DB::transaction(function () use ($data, $report, $destination, $file, $year, $period, $admin, &$path, $start) {
                 // A common lock serializes imports across school years before checking identity.
                 AnoLetivo::orderBy('id')->lockForUpdate()->firstOrFail();
-                $this->validator->verificarDuplicidade($data['child']);
+                $conflicts = $this->validator->verificarDuplicidade($data['child']);
+                $report['conflitos_documentos'] = $conflicts;
+                foreach ($conflicts as $field => $conflict) {
+                    $data['child'][$field] = null;
+                    $report['adotados']['child'][$field] = null;
+                    $matches = implode(', ', array_map(fn ($record) => '#'.$record['id'].' — '.$record['nome'], $conflict['cadastros']));
+                    $data['warnings'][] = strtoupper($field)." da criança não foi preenchido na importação porque coincide com {$matches}. O original foi preservado no relatório para conferência e correção manual.";
+                }
+                $report['avisos'] = $data['warnings'];
                 $guardian = $this->responsavel($data['guardian']);
                 $report['adotados']['guardian'] = $this->dadosResponsavel($guardian, $data['guardian']);
                 if (! $guardian->wasRecentlyCreated) {
@@ -86,7 +94,7 @@ class ImportadorCrianca
             throw $e;
         }
 
-        return ['crianca' => $child, 'avisos' => $data['warnings']];
+        return ['crianca' => $child, 'avisos' => $child->dados_importacao['avisos']];
     }
 
     private function responsavel(array $data): Responsavel

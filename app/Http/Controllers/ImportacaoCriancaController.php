@@ -34,6 +34,7 @@ class ImportacaoCriancaController extends Controller
         return redirect()->route('importacao.criancas.index')->with('importacao', [
             'id' => $result['crianca']->id, 'nome' => $result['crianca']->nome, 'avisos' => $result['avisos'],
             'anamnese_pendente' => $result['crianca']->dados_importacao['anamnese_pendente'] ?? false,
+            'conflitos_documentos' => $result['crianca']->dados_importacao['conflitos_documentos'] ?? [],
         ]);
     }
 }

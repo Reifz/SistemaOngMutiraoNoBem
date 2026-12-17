@@ -55,19 +55,31 @@ class ValidadorFicha
         }
     }
 
-    public function verificarDuplicidade(array $child): void
+    public function verificarDuplicidade(array $child): array
     {
+        $conflicts = [];
         // Normalize existing records too: legacy documents contain punctuation.
-        foreach (Crianca::select('id', 'nome', 'cpf', 'data_nascimento')->cursor() as $existing) {
-            $sameCpf = $child['cpf'] && NormalizadorFicha::documento($existing->cpf, 11) === $child['cpf'];
+        foreach (Crianca::select('id', 'nome', 'cpf', 'rg', 'data_nascimento')->cursor() as $existing) {
             $sameIdentity = NormalizadorFicha::nome($existing->nome) === NormalizadorFicha::nome($child['nome'])
                 && $existing->data_nascimento->format('Y-m-d') === $child['data_nascimento'];
-            if ($sameCpf && ! $sameIdentity) {
-                throw ValidationException::withMessages(['arquivo' => "1.Matrícula!B9: revise o CPF da criança {$child['nome']}, pois esse mesmo CPF já aparece no cadastro da criança #{$existing->id} — {$existing->nome}. Confira o documento nas duas fichas e corrija a informação incorreta antes de importar novamente."]);
-            }
             if ($sameIdentity) {
                 throw ValidationException::withMessages(['arquivo' => "1.Matrícula!B4/F5/B9: criança já cadastrada: #{$existing->id} — {$existing->nome}. Consulte o histórico desse cadastro."]);
             }
+            foreach (['cpf', 'rg'] as $field) {
+                $value = $this->documentoComparavel($child[$field] ?? null, $field);
+                if ($value !== '' && $value === $this->documentoComparavel($existing->$field, $field)) {
+                    $conflicts[$field]['original'] = $child[$field];
+                    $conflicts[$field]['cadastros'][] = ['id' => $existing->id, 'nome' => $existing->nome];
+                }
+            }
         }
+        return $conflicts;
+    }
+
+    private function documentoComparavel(?string $value, string $field): string
+    {
+        return $field === 'cpf'
+            ? (NormalizadorFicha::documento($value, 11) ?? '')
+            : preg_replace('/[^A-Z0-9]/', '', strtoupper($value ?? ''));
     }
 }
